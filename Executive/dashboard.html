@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Dashboard — DieselTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f6fa;
+  --white: #ffffff;
+  --border: #e4e7f0;
+  --border2: #d1d5e8;
+  --text: #1a1f36;
+  --text2: #52607a;
+  --text3: #8b93b5;
+  --accent: #4361ee;
+  --accent-light: #eef1fd;
+  --green: #0ea569;
+  --green-light: #d1fae5;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --orange: #f59e0b;
+  --orange-light: #fef3c7;
+  --purple: #8b5cf6;
+  --purple-light: #ede9fe;
+  --cyan: #06b6d4;
+  --cyan-light: #cffafe;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --sidebar: 240px;
+}
+
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 13.5px; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: var(--sidebar); min-height: 100vh; background: var(--white);
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
+  border-right: 1px solid var(--border);
+}
+.sidebar-logo { padding: 20px 20px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+.logo-nexa { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -.5px; display: flex; align-items: center; gap: 2px; }
+.logo-dot { color: #f97316; }
+.logo-product { font-size: 12px; color: var(--text2); font-weight: 500; }
+.sidebar-nav { flex: 1; padding: 10px 12px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm);
+  color: var(--text2); cursor: pointer; transition: all .15s; margin-bottom: 2px;
+  font-size: 13.5px; font-weight: 500; text-decoration: none;
+}
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--red); color: #fff; padding: 1px 6px; border-radius: 20px; }
+.nav-item.active .nav-badge { background: rgba(255,255,255,.3); }
+.sidebar-logout { padding: 12px; border-top: 1px solid var(--border); }
+.btn-logout { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: none; color: var(--text3); font-size: 13px; font-weight: 500; border: none; cursor: pointer; font-family: inherit; width: 100%; transition: all .15s; }
+.btn-logout:hover { background: var(--red-light); color: var(--red); }
+.btn-logout svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ===== MAIN ===== */
+.main { margin-left: var(--sidebar); flex: 1; display: flex; flex-direction: column; }
+.topbar {
+  background: var(--white); border-bottom: 1px solid var(--border); padding: 0 28px;
+  height: 58px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow);
+}
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
+.breadcrumb .sep { color: var(--text3); }
+.breadcrumb .cur { color: var(--text); font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-icon { width: 34px; height: 34px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); border: 1px solid var(--border); position: relative; }
+.topbar-icon svg { width: 16px; height: 16px; }
+.notif-dot::after { content:''; position:absolute; top:6px; right:6px; width:7px; height:7px; background:var(--red); border-radius:50%; border:1.5px solid #fff; }
+.content { padding: 28px; flex: 1; }
+
+/* ===== PAGE HEADER ===== */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+.page-desc  { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.header-date { font-size: 12.5px; color: var(--text3); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 14px; }
+
+/* ===== KPI ROW ===== */
+.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+
+.kpi-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius: var(--radius) var(--radius) 0 0; }
+.kc-blue::before   { background: var(--accent); }
+.kc-purple::before { background: var(--purple); }
+.kc-red::before    { background: var(--red); }
+
+.kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.kpi-icon { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kpi-icon svg { width: 18px; height: 18px; }
+.ki-blue   { background: var(--accent-light); color: var(--accent); }
+.ki-purple { background: var(--purple-light); color: var(--purple); }
+.ki-red    { background: var(--red-light); color: var(--red); }
+.kpi-label { font-size: 11.5px; color: var(--text3); font-weight: 500; margin-bottom: 4px; }
+.kpi-val   { font-size: 30px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; color: var(--text); }
+.kpi-sub   { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+.kpi-divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* Fuel monthly comparison */
+.monthly-cmp { display: flex; flex-direction: column; gap: 6px; }
+.monthly-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+.monthly-row .m-label { color: var(--text3); }
+.monthly-row .m-val   { font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+.trend-up   { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--red); }
+.trend-down { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--green); }
+.trend-up svg, .trend-down svg { width: 12px; height: 12px; }
+
+/* Efficiency params */
+.param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.param-item { background: var(--bg); border-radius: var(--radius-sm); padding: 8px 10px; }
+.param-label { font-size: 10px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+.param-val   { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; }
+.param-val.warn { color: var(--red); }
+.param-val.good { color: var(--green); }
+
+/* Alert breakdown */
+.alert-breakdown { display: flex; gap: 8px; }
+.alert-pill { flex: 1; background: var(--bg); border-radius: var(--radius-sm); padding: 8px; text-align: center; }
+.alert-pill-label { font-size: 10px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+.alert-pill-val   { font-size: 18px; font-weight: 800; margin-top: 2px; }
+.ap-critical .alert-pill-val { color: var(--red); }
+.ap-high     .alert-pill-val { color: var(--orange); }
+.ap-medium   .alert-pill-val { color: var(--purple); }
+
+/* ===== PERFORMANCE TRENDS ===== */
+.mid-row { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
+
+
+.card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.card-header { padding: 18px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+.card-title  { font-size: 14px; font-weight: 700; color: var(--text); }
+.card-desc   { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.view-all-btn { font-size: 12px; font-weight: 600; color: var(--accent); background: none; border: none; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 3px; }
+.view-all-btn:hover { text-decoration: underline; }
+
+.timeline { padding: 16px 20px; display: flex; flex-direction: column; gap: 0; }
+.timeline-item { display: flex; gap: 12px; padding-bottom: 16px; position: relative; }
+.timeline-item:not(:last-child)::after {
+  content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 1px; background: var(--border);
+}
+.tl-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 1; }
+.tl-icon svg { width: 14px; height: 14px; }
+.tl-warn   { background: var(--orange-light); color: var(--orange); }
+.tl-info   { background: var(--accent-light); color: var(--accent); }
+.tl-danger { background: var(--red-light); color: var(--red); }
+.tl-green  { background: var(--green-light); color: var(--green); }
+
+.tl-body { flex: 1; min-width: 0; }
+.tl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.tl-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.tl-time  { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+.tl-meta  { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.tl-desc  { font-size: 12.5px; color: var(--text2); margin-top: 5px; line-height: 1.4; }
+.tl-action { font-size: 12px; font-weight: 600; color: var(--accent); background: none; border: none; cursor: pointer; font-family: inherit; margin-top: 5px; padding: 0; }
+.tl-action:hover { text-decoration: underline; }
+
+.tl-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; display: inline-block; margin-top: 4px; }
+.tb-warn   { background: var(--orange-light); color: #92400e; }
+.tb-alert  { background: var(--red-light); color: var(--red); }
+.tb-info   { background: var(--accent-light); color: var(--accent); }
+
+/* Performance Trends */
+.perf-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.perf-header { padding: 18px 22px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.perf-title  { font-size: 14px; font-weight: 700; color: var(--text); }
+.perf-filters { display: flex; gap: 4px; }
+.pf-btn { padding: 5px 13px; font-size: 12px; font-weight: 500; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--white); color: var(--text2); cursor: pointer; font-family: inherit; transition: all .15s; }
+.pf-btn.active, .pf-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chart-wrap { padding: 20px 22px 0; }
+.chart-meta { display: flex; align-items: center; justify-content: space-between; padding: 10px 22px 0; }
+.chart-meta-label { font-size: 12px; color: var(--text3); }
+.chart-meta-val   { font-size: 12.5px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+/* TODAY vs YESTERDAY */
+.tvsy { padding: 16px 22px; border-top: 1px solid var(--border); margin-top: 16px; }
+.tvsy-title { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.tvsy-title::after { content:''; flex:1; height:1px; background:var(--border); margin-left:4px; }
+.tvsy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 600px; }
+.tvsy-item { background: var(--bg); border-radius: var(--radius-sm); padding: 12px; }
+.tvsy-label { font-size: 10.5px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+.tvsy-main  { display: flex; align-items: baseline; gap: 5px; }
+.tvsy-now   { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -.5px; }
+.tvsy-vs    { font-size: 11px; color: var(--text3); }
+.tvsy-diff  { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11.5px; font-weight: 700; }
+.diff-up    { color: var(--red); }
+.diff-down  { color: var(--green); }
+.diff-warn  { color: var(--orange); }
+.tvsy-diff svg { width: 11px; height: 11px; }
+
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <div class="logo-nexa">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-right:4px">
+          <rect width="24" height="24" rx="6" fill="#4361ee"/>
+          <path d="M6 17L10 7l4 7 2-3 2 3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        nexa<span class="logo-dot">.</span>
+      </div>
+      <div class="logo-product">Diesel Track</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="dashboard.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="strategicReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+      Strategic Reports
+    </a>
+    <a class="nav-item" href="refuelingReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Refueling Reports
+    </a>
+    <a class="nav-item" href="fleetReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      Fleet Reports
+    </a>
+  </nav>
+  <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span class="cur">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-icon notif-dot">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--border)">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">JD</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text)">John Doe</div>
+          <div style="font-size:11px;color:var(--text3)">Executive</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Executive Dashboard</div>
+        <div class="page-desc">Ringkasan operasional & performa armada real-time</div>
+      </div>
+      <div class="header-date">📅 Feb 20, 2026</div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+
+      <!-- Total Fuel Usage -->
+      <div class="kpi-card kc-blue">
+        <div class="kpi-top">
+          <div style="flex:1">
+            <div class="kpi-label">Total Fuel Usage</div>
+            <div class="kpi-val">12.500<span style="font-size:16px;font-weight:600;color:var(--text3);letter-spacing:0"> L</span></div>
+            <div class="kpi-sub">Feb 2026 · bulan berjalan</div>
+          </div>
+          <div class="kpi-icon ki-blue">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="monthly-cmp">
+          <div class="monthly-row">
+            <span class="m-label">Bulan ini (Feb)</span>
+            <span class="m-val">12.500 L</span>
+          </div>
+          <div class="monthly-row">
+            <span class="m-label">Bulan lalu (Jan)</span>
+            <span class="m-val">12.100 L</span>
+          </div>
+          <div class="monthly-row" style="margin-top:4px">
+            <span class="m-label">Selisih</span>
+            <span class="trend-up">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              +400L (+3.2%)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fuel Efficiency Ratio -->
+      <div class="kpi-card kc-purple">
+        <div class="kpi-top">
+          <div style="flex:1">
+            <div class="kpi-label">Fuel Efficiency Ratio</div>
+            <div class="kpi-val">2.5<span style="font-size:16px;font-weight:600;color:var(--text3);letter-spacing:0"> L/ton</span></div>
+            <div class="kpi-sub">Berdasarkan 5.000 ton kargo</div>
+          </div>
+          <div class="kpi-icon ki-purple">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="param-grid">
+          <div class="param-item">
+            <div class="param-label">Aktual</div>
+            <div class="param-val warn">2.5 L/ton</div>
+          </div>
+          <div class="param-item">
+            <div class="param-label">Target</div>
+            <div class="param-val good">2.3 L/ton</div>
+          </div>
+          <div class="param-item">
+            <div class="param-label">Total BBM</div>
+            <div class="param-val">12.500 L</div>
+          </div>
+          <div class="param-item">
+            <div class="param-label">Selisih</div>
+            <div class="param-val warn">+0.2 ↑</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Critical Alerts -->
+      <div class="kpi-card kc-red">
+        <div class="kpi-top">
+          <div style="flex:1">
+            <div class="kpi-label">Active Critical Alerts</div>
+            <div class="kpi-val" style="color:var(--red)">3</div>
+            <div class="kpi-sub" style="color:var(--red);font-weight:600">⚠ Memerlukan tindakan segera</div>
+          </div>
+          <div class="kpi-icon ki-red">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="alert-breakdown">
+          <div class="alert-pill ap-critical">
+            <div class="alert-pill-label">Critical</div>
+            <div class="alert-pill-val">1</div>
+          </div>
+          <div class="alert-pill ap-high">
+            <div class="alert-pill-label">High</div>
+            <div class="alert-pill-val" style="color:var(--orange)">1</div>
+          </div>
+          <div class="alert-pill ap-medium">
+            <div class="alert-pill-label">Medium</div>
+            <div class="alert-pill-val" style="color:var(--purple)">1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Trends (full width) -->
+    <div style="margin-bottom:20px">
+
+      <!-- Performance Trends -->
+      <div class="perf-card">
+        <div class="perf-header">
+          <div>
+            <div class="perf-title">Performance Trends</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">Konsumsi BBM per 4 jam</div>
+          </div>
+          <div class="perf-filters">
+            <button class="pf-btn active">Today</button>
+            <button class="pf-btn">Yesterday</button>
+            <button class="pf-btn">7 Days</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="perfChart" height="80"></canvas>
+        </div>
+        <div class="chart-meta">
+          <span class="chart-meta-label">Peak Hours</span>
+          <span class="chart-meta-val">12:00 — 95L</span>
+        </div>
+
+        <!-- Today vs Yesterday -->
+        <div class="tvsy">
+          <div class="tvsy-title">Today vs Yesterday</div>
+          <div class="tvsy-grid">
+            <div class="tvsy-item">
+              <div class="tvsy-label">Peak</div>
+              <div class="tvsy-main">
+                <span class="tvsy-now">95L</span>
+                <span class="tvsy-vs">vs 87L</span>
+              </div>
+              <div class="tvsy-diff diff-up">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                +9.2% lebih tinggi
+              </div>
+            </div>
+            <div class="tvsy-item">
+              <div class="tvsy-label">Total</div>
+              <div class="tvsy-main">
+                <span class="tvsy-now">380L</span>
+                <span class="tvsy-vs">vs 350L</span>
+              </div>
+              <div class="tvsy-diff diff-up">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                +8.6% lebih tinggi
+              </div>
+            </div>
+            <div class="tvsy-item">
+              <div class="tvsy-label">Efficiency</div>
+              <div class="tvsy-main">
+                <span class="tvsy-now">2.5</span>
+                <span class="tvsy-vs">L/ton</span>
+              </div>
+              <div class="tvsy-diff diff-warn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                Worse by 8.6%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<script>
+const ctx = document.getElementById('perfChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['00:00','04:00','08:00','12:00','16:00','20:00'],
+    datasets: [
+      {
+        label: 'Hari Ini',
+        data: [20, 38, 58, 95, 75, 52],
+        backgroundColor: '#4361ee',
+        borderRadius: 5,
+        borderSkipped: false,
+      },
+      {
+        label: 'Kemarin',
+        data: [18, 30, 52, 87, 68, 45],
+        backgroundColor: '#e4e7f0',
+        borderRadius: 5,
+        borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        display: true, position: 'bottom',
+        labels: { font: { family: 'Inter', size: 11 }, boxWidth: 10, padding: 14, color: '#52607a' }
+      },
+      tooltip: {
+        backgroundColor: '#1a1f36',
+        titleFont: { family: 'Inter', size: 12 },
+        bodyFont: { family: 'JetBrains Mono', size: 11 },
+        padding: 10,
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}L` }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#8b93b5' } },
+      y: {
+        grid: { color: '#f0f2f8' },
+        ticks: { font: { family: 'Inter', size: 11 }, color: '#8b93b5', callback: v => v + 'L' },
+        max: 120
+      }
+    }
+  }
+});
+
+document.querySelectorAll('.pf-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.pf-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

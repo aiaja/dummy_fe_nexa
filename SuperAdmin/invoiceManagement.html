@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Management — SuperAdmin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f6fa;
+  --white: #ffffff;
+  --border: #e4e7f0;
+  --border2: #d1d5e8;
+  --text: #1a1f36;
+  --text2: #52607a;
+  --text3: #8b93b5;
+  --accent: #4361ee;
+  --accent-light: #eef1fd;
+  --accent-hover: #3451d1;
+  --green: #0ea569;
+  --green-light: #d1fae5;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --orange: #f59e0b;
+  --orange-light: #fef3c7;
+  --purple: #8b5cf6;
+  --purple-light: #ede9fe;
+  --cyan: #06b6d4;
+  --cyan-light: #cffafe;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,.15);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 13.5px; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 240px; min-height: 100vh; background: #fff;
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
+  border-right: 1px solid var(--border);
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-nexa {
+  font-size: 18px; font-weight: 800; color: #1a1f36; letter-spacing: -.5px;
+  display: flex; align-items: center; gap: 2px;
+}
+.logo-nexa .logo-dot { color: #f97316; }
+.logo-product { font-size: 12px; color: var(--text2); font-weight: 500; }
+
+.sidebar-nav { flex: 1; padding: 10px 12px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm);
+  color: var(--text2); cursor: pointer; transition: all .15s; margin-bottom: 2px;
+  font-size: 13.5px; font-weight: 500; text-decoration: none; user-select: none;
+}
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--green); color: #fff; padding: 1px 6px; border-radius: 20px; }
+.nav-item.active .nav-badge { background: rgba(255,255,255,.3); }
+
+.nav-sub { padding-left: 16px; }
+.nav-sub-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: var(--radius-sm);
+  color: var(--text3); cursor: pointer; transition: all .15s; margin-bottom: 1px;
+  font-size: 13px; font-weight: 500; text-decoration: none; user-select: none; position: relative;
+}
+.nav-sub-item::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:16px; border-radius:2px; background:transparent; transition:.15s; }
+.nav-sub-item:hover { color: var(--text); }
+.nav-sub-item.active { color: var(--accent); font-weight: 600; }
+.nav-sub-item.active::before { background: var(--accent); }
+
+.sidebar-logout { padding: 16px 12px; border-top: 1px solid var(--border); }
+.btn-logout {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 10px; border-radius: var(--radius-sm);
+  background: #ef4444; color: #fff; font-size: 13.5px; font-weight: 600;
+  border: none; cursor: pointer; transition: background .15s; font-family: inherit;
+}
+.btn-logout:hover { background: #dc2626; }
+.btn-logout svg { width: 16px; height: 16px; }
+
+/* ===== MAIN ===== */
+.main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  background: var(--white); border-bottom: 1px solid var(--border); padding: 0 28px;
+  height: 58px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100;
+  box-shadow: var(--shadow);
+}
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
+.breadcrumb .sep { color: var(--text3); }
+.breadcrumb .current { color: var(--text); font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-icon {
+  width: 34px; height: 34px; border-radius: var(--radius-sm); display: flex; align-items: center;
+  justify-content: center; cursor: pointer; color: var(--text2); transition: all .15s; border: 1px solid var(--border);
+}
+.topbar-icon:hover { background: var(--bg); color: var(--text); }
+.topbar-icon svg { width: 16px; height: 16px; }
+.notif-dot { position: relative; }
+.notif-dot::after { content:''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--red); border-radius: 50%; border: 1.5px solid #fff; }
+
+.content { padding: 28px; flex: 1; }
+
+/* ===== PAGE HEADER ===== */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -.4px; }
+.page-desc { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* ===== BUTTONS ===== */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; font-family: inherit; }
+.btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border2); }
+.btn-outline:hover { background: var(--bg); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { background: #0c9056; }
+.btn-danger { background: var(--red-light); color: var(--red); border: none; }
+.btn-danger:hover { background: #fecaca; }
+.btn-warn { background: var(--orange-light); color: #92400e; border: none; }
+.btn-warn:hover { background: #fde68a; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-xs { padding: 3px 9px; font-size: 11.5px; }
+
+/* ===== STATUS PILLS ===== */
+.status-pill { font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 20px; letter-spacing: .2px; flex-shrink: 0; display: inline-block; }
+.s-paid     { background: var(--green-light); color: var(--green); }
+.s-unpaid   { background: var(--orange-light); color: #92400e; }
+.s-overdue  { background: var(--red-light); color: var(--red); }
+.s-cancelled { background: #f1f5f9; color: var(--text3); }
+
+/* ===== SUMMARY CARDS ===== */
+.summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.summary-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow);
+}
+.summary-icon {
+  width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0;
+}
+.summary-icon svg { width: 20px; height: 20px; }
+.si-blue  { background: var(--accent-light); color: var(--accent); }
+.si-green { background: var(--green-light); color: var(--green); }
+.si-orange{ background: var(--orange-light); color: var(--orange); }
+.si-red   { background: var(--red-light); color: var(--red); }
+.summary-val { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -.5px; line-height: 1; }
+.summary-label { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.summary-sub { font-size: 11.5px; margin-top: 4px; font-weight: 500; }
+.sub-green { color: var(--green); }
+.sub-red   { color: var(--red); }
+.sub-orange{ color: var(--orange); }
+
+/* ===== TOOLBAR ===== */
+.toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: var(--white);
+  border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 7px 12px; min-width: 260px;
+}
+.search-box svg { width: 15px; height: 15px; color: var(--text3); flex-shrink: 0; }
+.search-box input { border: none; outline: none; font-size: 13px; color: var(--text); background: transparent; width: 100%; font-family: inherit; }
+.search-box input::placeholder { color: var(--text3); }
+.filter-select {
+  appearance: none; background: var(--white); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 7px 30px 7px 12px; font-size: 13px; color: var(--text); cursor: pointer; outline: none; font-family: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center;
+}
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid transparent; transition: all .15s; user-select: none;
+}
+.chip-all     { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip-unpaid  { background: #fff; color: #92400e; border-color: #fbbf24; }
+.chip-overdue { background: #fff; color: var(--red); border-color: #fca5a5; }
+.chip-paid    { background: #fff; color: var(--green); border-color: #6ee7b7; }
+.chip-unpaid:hover  { background: var(--orange-light); }
+.chip-overdue:hover { background: var(--red-light); }
+.chip-paid:hover    { background: var(--green-light); }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot-orange { background: var(--orange); }
+.dot-red    { background: var(--red); }
+.dot-green  { background: var(--green); }
+
+/* ===== TABLE ===== */
+.table-wrap { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  background: #f8f9fc; padding: 11px 14px; text-align: left;
+  font-size: 11.5px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .5px;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+thead th:first-child { padding-left: 20px; }
+thead th.th-right { text-align: right; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f9fafc; }
+tbody td { padding: 12px 14px; font-size: 13px; color: var(--text2); vertical-align: middle; }
+tbody td:first-child { padding-left: 20px; }
+tbody td.td-right { text-align: right; }
+.td-mono { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text3); }
+.td-bold { font-weight: 600; color: var(--text); }
+.td-amount { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--text); }
+.td-sub { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+.td-overdue { color: var(--red) !important; font-weight: 600; }
+.td-warn { color: var(--orange) !important; font-weight: 600; }
+
+.plan-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-sm); display: inline-block; }
+.tag-free       { background: #f1f5f9; color: var(--text2); }
+.tag-starter    { background: var(--accent-light); color: var(--accent); }
+.tag-business   { background: var(--purple-light); color: var(--purple); }
+.tag-enterprise { background: #fef3c7; color: #92400e; }
+
+.action-btn {
+  width: 30px; height: 30px; border-radius: var(--radius-sm); display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer; border: none;
+  background: transparent; color: var(--text3); transition: all .15s;
+}
+.action-btn:hover { background: var(--bg); color: var(--text); }
+.action-btn svg { width: 14px; height: 14px; }
+.action-btn.danger:hover { background: var(--red-light); color: var(--red); }
+
+.table-footer {
+  padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--border); background: #f8f9fc;
+}
+.table-footer-info { font-size: 12.5px; color: var(--text3); }
+.pagination { display: flex; gap: 4px; }
+.page-btn {
+  width: 28px; height: 28px; border-radius: var(--radius-sm); display: flex; align-items: center;
+  justify-content: center; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); background: #fff; color: var(--text2); transition: all .15s;
+}
+.page-btn:hover, .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(15,20,40,.5);
+  z-index: 900; align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white); border-radius: 14px; width: 100%; max-width: 560px;
+  box-shadow: var(--shadow-lg); animation: slideUp .2s ease;
+}
+.modal-xl { max-width: 720px; }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.modal-header {
+  padding: 22px 24px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.modal-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.modal-subtitle { font-size: 12px; color: var(--text3); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center;
+  justify-content: center; cursor: pointer; border: none; background: var(--bg); color: var(--text2); transition: all .15s;
+}
+.modal-close:hover { background: var(--border); }
+.modal-close svg { width: 15px; height: 15px; }
+.modal-body { padding: 22px 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* Detail layout */
+.detail-banner {
+  background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+  border: 1px solid #c7d5f8; border-radius: var(--radius); padding: 18px 20px;
+  margin-bottom: 20px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.detail-banner-left { flex: 1; }
+.detail-inv-num { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--accent); }
+.detail-tenant { font-size: 16px; font-weight: 700; color: var(--text); margin: 4px 0; }
+.detail-plan-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.detail-banner-right { text-align: right; flex-shrink: 0; }
+.detail-total-label { font-size: 11.5px; color: var(--text3); }
+.detail-total-val { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; line-height: 1.1; }
+.detail-currency { font-size: 14px; font-weight: 500; color: var(--text3); }
+
+.detail-section { margin-bottom: 20px; }
+.detail-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text3); margin-bottom: 10px; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.detail-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.detail-row:last-child { border-bottom: none; }
+.d-label { font-size: 12px; color: var(--text3); }
+.d-val { font-size: 12.5px; color: var(--text); font-weight: 500; text-align: right; }
+.d-val.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+.billing-period-bar {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.bp-icon { width: 32px; height: 32px; background: var(--accent-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bp-icon svg { width: 15px; height: 15px; color: var(--accent); }
+.bp-label { font-size: 11.5px; color: var(--text3); }
+.bp-val { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 1px; }
+.bp-arrow { color: var(--text3); font-size: 14px; margin: 0 4px; }
+
+.amount-breakdown {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+}
+.ab-row { display: flex; justify-content: space-between; padding: 9px 14px; font-size: 13px; }
+.ab-row + .ab-row { border-top: 1px solid var(--border); }
+.ab-row.total { background: #1a1f36; }
+.ab-row.total .ab-label, .ab-row.total .ab-val { color: #fff; font-weight: 700; font-size: 14px; }
+.ab-label { color: var(--text2); }
+.ab-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--text); }
+.ab-val.minus { color: var(--green); }
+
+/* Mark as paid form */
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+label { font-size: 12.5px; font-weight: 600; color: var(--text2); }
+.form-input, .form-select, .form-textarea {
+  padding: 8px 12px; border: 1.5px solid var(--border2); border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text); outline: none; font-family: inherit; background: #fff; transition: border-color .15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(67,97,238,.08); }
+.form-select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+.form-textarea { resize: vertical; min-height: 72px; }
+.form-hint { font-size: 11.5px; color: var(--text3); }
+.form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Confirm modal */
+.confirm-wrap { text-align: center; padding: 8px 0 4px; }
+.confirm-icon-wrap { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+.ci-red    { background: var(--red-light); }
+.ci-orange { background: var(--orange-light); }
+.ci-green  { background: var(--green-light); }
+.confirm-icon-wrap svg { width: 26px; height: 26px; }
+.ci-red svg    { color: var(--red); }
+.ci-orange svg { color: var(--orange); }
+.ci-green svg  { color: var(--green); }
+.confirm-wrap h4 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.confirm-wrap p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.confirm-inv-badge {
+  display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  background: var(--bg); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 3px 10px; color: var(--text); margin-top: 10px; font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-nexa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-right:2px">
+        <rect width="24" height="24" rx="6" fill="#4361ee"/>
+        <path d="M6 17L10 7l4 7 2-3 2 3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      nexa<span class="logo-dot">.</span>
+    </div>
+    <div class="logo-product">Diesel Track</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="dashboard.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="planSubscription.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Plan & Subscription
+    </a>
+    <a class="nav-item active" href="invoiceManagement.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v2m-6 10h6m-6 0a2 2 0 01-2-2v-4a2 2 0 012-2h6a2 2 0 012 2v4a2 2 0 01-2 2m-6 0H9"/></svg>
+        Invoice Management
+    </a>
+    <a class="nav-item" href="paymentManagement.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Payment Management
+    </a>
+  </nav>
+
+  <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span>Billing</span>
+      <span class="sep">/</span>
+      <span class="current">Invoice Management</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-icon notif-dot" title="Notifications">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div class="topbar-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--border)">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">JD</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text)">John Doe</div>
+          <div style="font-size:11px;color:var(--text3)">Super Admin</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Invoice Management</div>
+        <div class="page-desc">Monitor dan kelola semua invoice tenant</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-success" onclick="openModal('modal-export')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="summary-icon si-blue">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v2m-6 10h6m-6 0a2 2 0 01-2-2v-4a2 2 0 012-2h6a2 2 0 012 2v4a2 2 0 01-2 2m-6 0H9"/></svg>
+        </div>
+        <div>
+          <div class="summary-val">42</div>
+          <div class="summary-label">Total Invoice</div>
+          <div class="summary-sub sub-green">↑ 6 bulan ini</div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon si-green">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <div class="summary-val">$18,420</div>
+          <div class="summary-label">Total Terbayar</div>
+          <div class="summary-sub sub-green">28 invoice lunas</div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon si-orange">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <div class="summary-val">$3,860</div>
+          <div class="summary-label">Menunggu Bayar</div>
+          <div class="summary-sub sub-orange">9 invoice pending</div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon si-red">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <div class="summary-val">5</div>
+          <div class="summary-label">Invoice Overdue</div>
+          <div class="summary-sub sub-red">Perlu tindakan segera</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Cari invoice number, tenant, plan..." id="searchInput" oninput="filterTable()">
+      </div>
+      <select class="filter-select" id="filterStatus" onchange="filterTable()">
+        <option value="">Semua Status</option>
+        <option value="paid">Paid</option>
+        <option value="unpaid">Unpaid</option>
+        <option value="overdue">Overdue</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select class="filter-select" id="filterPlan" onchange="filterTable()">
+        <option value="">Semua Plan</option>
+        <option value="FREE">FREE</option>
+        <option value="STARTER">STARTER</option>
+        <option value="BUSINESS">BUSINESS</option>
+        <option value="ENTERPRISE">ENTERPRISE</option>
+      </select>
+      <div style="display:flex;gap:6px;margin-left:4px">
+        <span class="filter-chip chip-all" onclick="quickFilter('all', this)">Semua</span>
+        <span class="filter-chip chip-unpaid" onclick="quickFilter('unpaid', this)"><span class="chip-dot dot-orange"></span>Unpaid</span>
+        <span class="filter-chip chip-overdue" onclick="quickFilter('overdue', this)"><span class="chip-dot dot-red"></span>Overdue</span>
+        <span class="filter-chip chip-paid" onclick="quickFilter('paid', this)"><span class="chip-dot dot-green"></span>Paid</span>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice #</th>
+            <th>Tenant</th>
+            <th>Plan</th>
+            <th>Billing Period</th>
+            <th class="th-right">Subtotal</th>
+            <th class="th-right">Tax</th>
+            <th class="th-right">Total</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Issued At</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="invoiceTable">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+      <div class="table-footer">
+        <div class="table-footer-info" id="tableInfo">Menampilkan 10 dari 42 invoice</div>
+        <div class="pagination">
+          <div class="page-btn active">1</div>
+          <div class="page-btn">2</div>
+          <div class="page-btn">3</div>
+          <div class="page-btn">4</div>
+          <div class="page-btn">5</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: DETAIL INVOICE ===== -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Detail Invoice</div>
+        <div class="modal-subtitle" id="m-inv-num">INV-2025-001</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-detail')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- Banner -->
+      <div class="detail-banner">
+        <div class="detail-banner-left">
+          <div class="detail-inv-num" id="m-inv-num2">INV-2025-001</div>
+          <div class="detail-tenant" id="m-tenant">PT Maju Bersama</div>
+          <div class="detail-plan-wrap">
+            <span class="plan-tag tag-starter" id="m-plan-tag">STARTER</span>
+            <span class="status-pill" id="m-status-pill">Paid</span>
+          </div>
+        </div>
+        <div class="detail-banner-right">
+          <div class="detail-total-label">Total Amount</div>
+          <div class="detail-total-val"><span id="m-total">54.39</span></div>
+          <div style="margin-top:6px" id="m-paid-badge"></div>
+        </div>
+      </div>
+
+      <!-- Billing Period -->
+      <div class="billing-period-bar">
+        <div class="bp-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <div>
+          <div class="bp-label">Billing Period</div>
+          <div class="bp-val"><span id="m-period-start">1 Jan 2025</span> <span class="bp-arrow">→</span> <span id="m-period-end">31 Jan 2025</span></div>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div class="bp-label">Due Date</div>
+          <div class="bp-val" id="m-due">10 Feb 2025</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <!-- Invoice Info -->
+        <div>
+          <div class="detail-section-title">Informasi Invoice</div>
+          <div class="detail-row"><span class="d-label">Invoice ID</span><span class="d-val mono" id="m-id">INV-2025-001</span></div>
+          <div class="detail-row"><span class="d-label">Subscription ID</span><span class="d-val mono" id="m-sub-id">SUB-001</span></div>
+          <div class="detail-row"><span class="d-label">Tenant ID</span><span class="d-val mono" id="m-tenant-id">TEN-0041</span></div>
+          <div class="detail-row"><span class="d-label">Plan Snapshot</span><span class="d-val" id="m-plan-snap">STARTER — $49/mo</span></div>
+          <div class="detail-row"><span class="d-label">Issued At</span><span class="d-val mono" id="m-issued">2025-01-01 00:00</span></div>
+          <div class="detail-row"><span class="d-label">Paid At</span><span class="d-val mono" id="m-paid-at">—</span></div>
+        </div>
+        <!-- Amount Breakdown -->
+        <div>
+          <div class="detail-section-title">Rincian Pembayaran</div>
+          <div class="amount-breakdown">
+            <div class="ab-row"><span class="ab-label">Subtotal</span><span class="ab-val" id="m-subtotal">$49.00</span></div>
+            <div class="ab-row"><span class="ab-label">Tax (11%)</span><span class="ab-val" id="m-tax">$5.39</span></div>
+            <div class="ab-row"><span class="ab-label">Discount</span><span class="ab-val minus" id="m-discount">—</span></div>
+            <div class="ab-row total"><span class="ab-label">Total</span><span class="ab-val" id="m-total2">$54.39</span></div>
+          </div>
+          <div style="margin-top:16px">
+            <div class="detail-section-title">Timestamps</div>
+            <div class="detail-row"><span class="d-label">Created At</span><span class="d-val mono" id="m-created">2025-01-01 00:00</span></div>
+            <div class="detail-row"><span class="d-label">Updated At</span><span class="d-val mono" id="m-updated">2025-01-01 00:00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" id="detail-footer-actions">
+      <!-- Populated by JS based on status -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: MARK AS PAID ===== -->
+<div class="modal-overlay" id="modal-markpaid">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Mark as Paid</div>
+        <div class="modal-subtitle" id="mp-inv-num">INV-2025-003</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-markpaid')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--green-light);border:1px solid #6ee7b7;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px">
+        <svg width="16" height="16" fill="none" stroke="var(--green)" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div style="font-size:12.5px;color:#065f46">Konfirmasi pembayaran manual (transfer bank / metode lain)</div>
+      </div>
+      <div class="form-grid2">
+        <div class="form-group">
+          <label>Metode Pembayaran *</label>
+          <select class="form-select">
+            <option>Transfer Bank</option>
+            <option>Virtual Account</option>
+            <option>QRIS</option>
+            <option>Tunai</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tanggal Bayar *</label>
+          <input class="form-input" type="date" value="2025-02-10">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Referensi / No. Transaksi</label>
+        <input class="form-input" placeholder="e.g., TRF-20250210-001">
+        <span class="form-hint">Nomor referensi dari bank atau bukti transfer</span>
+      </div>
+      <div class="form-group">
+        <label>Catatan (opsional)</label>
+        <textarea class="form-textarea" placeholder="Catatan tambahan..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-markpaid')">Batal</button>
+      <button class="btn btn-success" onclick="confirmMarkPaid()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Konfirmasi Lunas
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: CANCEL INVOICE ===== -->
+<div class="modal-overlay" id="modal-cancel">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">Batalkan Invoice</div>
+      <button class="modal-close" onclick="closeModal('modal-cancel')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-wrap">
+        <div class="confirm-icon-wrap ci-red">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </div>
+        <h4>Batalkan Invoice?</h4>
+        <p>Invoice ini akan ditandai sebagai <strong>Cancelled</strong> dan tidak bisa diaktifkan kembali.</p>
+        <div class="confirm-inv-badge" id="cancel-inv-num">INV-2025-003</div>
+      </div>
+      <div class="form-group" style="margin-top:16px;margin-bottom:0">
+        <label>Alasan Pembatalan</label>
+        <textarea class="form-textarea" placeholder="Masukkan alasan pembatalan..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-cancel')">Kembali</button>
+      <button class="btn" style="background:var(--red);color:#fff" onclick="closeModal('modal-cancel')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        Ya, Batalkan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: SUCCESS ===== -->
+<div class="modal-overlay" id="modal-success">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-body" style="padding:36px 28px 28px">
+      <div class="confirm-wrap">
+        <div class="confirm-icon-wrap ci-green">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h4>Invoice Diperbarui!</h4>
+        <p>Invoice berhasil ditandai sebagai lunas. Status akan diperbarui otomatis.</p>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content:center">
+      <button class="btn btn-primary" onclick="closeModal('modal-success')">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: EXPORT EXCEL ===== -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Export Excel</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">Pilih rentang tanggal invoice yang akan diekspor</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-export')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- Info banner -->
+      <div style="background:var(--accent-light);border:1px solid #c7d5f8;border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:20px;display:flex;align-items:center;gap:9px">
+        <svg width="15" height="15" fill="none" stroke="var(--accent)" viewBox="0 0 24 24" stroke-width="2" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div style="font-size:12px;color:#1e3a8a">Data yang diekspor berdasarkan tanggal <strong>issued date</strong> invoice.</div>
+      </div>
+
+      <!-- Quick presets -->
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:8px">Preset Cepat</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="setPreset('this_month')">Bulan Ini</button>
+          <button class="btn btn-outline btn-sm" onclick="setPreset('last_month')">Bulan Lalu</button>
+          <button class="btn btn-outline btn-sm" onclick="setPreset('this_quarter')">Kuartal Ini</button>
+          <button class="btn btn-outline btn-sm" onclick="setPreset('this_year')">Tahun Ini</button>
+          <button class="btn btn-outline btn-sm" onclick="setPreset('all')">Semua Data</button>
+        </div>
+      </div>
+
+      <!-- Date inputs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Dari Tanggal *</label>
+          <input class="form-input" type="date" id="export-date-from">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Sampai Tanggal *</label>
+          <input class="form-input" type="date" id="export-date-to">
+        </div>
+      </div>
+
+      <!-- Filter tambahan -->
+      <div style="margin-top:14px">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Filter Status (opsional)</label>
+          <select class="form-select" id="export-status">
+            <option value="">Semua Status</option>
+            <option value="paid">Paid</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="overdue">Overdue</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Preview count -->
+      <div id="export-preview" style="margin-top:14px;padding:10px 14px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border);font-size:12.5px;color:var(--text2);display:none">
+        📄 <span id="export-count">0</span> invoice akan diekspor
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-export')">Batal</button>
+      <button class="btn btn-success" onclick="doExport()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download Excel
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const invoices = [
+  { id:'INV-2025-001', invNum:'INV-2025-001', tenantId:'TEN-0041', subId:'SUB-001', tenant:'PT Maju Bersama', plan:'STARTER', planTag:'starter', planSnap:'STARTER — $49/mo', periodStart:'1 Jan 2025', periodEnd:'31 Jan 2025', subtotal:49, tax:5.39, discount:0, total:54.39, currency:'USD', dueDate:'2025-02-10', status:'paid', issuedAt:'2025-01-01', paidAt:'2025-02-05', createdAt:'2025-01-01 00:00', updatedAt:'2025-02-05 14:22' },
+  { id:'INV-2025-002', invNum:'INV-2025-002', tenantId:'TEN-0042', subId:'SUB-002', tenant:'CV Logistik Nusantara', plan:'BUSINESS', planTag:'business', planSnap:'BUSINESS — $99/mo', periodStart:'1 Feb 2025', periodEnd:'28 Feb 2025', subtotal:99, tax:10.89, discount:0, total:109.89, currency:'USD', dueDate:'2025-03-10', status:'paid', issuedAt:'2025-02-01', paidAt:'2025-03-01', createdAt:'2025-02-01 00:00', updatedAt:'2025-03-01 09:10' },
+  { id:'INV-2025-003', invNum:'INV-2025-003', tenantId:'TEN-0044', subId:'SUB-004', tenant:'PT Armada Kencana', plan:'ENTERPRISE', planTag:'enterprise', planSnap:'ENTERPRISE — $299/yr', periodStart:'1 Jan 2025', periodEnd:'31 Jan 2025', subtotal:299, tax:32.89, discount:29.9, total:302.89, currency:'USD', dueDate:'2025-02-05', status:'overdue', issuedAt:'2025-01-01', paidAt:'—', createdAt:'2025-01-01 00:00', updatedAt:'2025-02-06 00:00' },
+  { id:'INV-2025-004', invNum:'INV-2025-004', tenantId:'TEN-0046', subId:'SUB-006', tenant:'PT Sejahtera Abadi', plan:'BUSINESS', planTag:'business', planSnap:'BUSINESS — $99/mo', periodStart:'1 Feb 2025', periodEnd:'28 Feb 2025', subtotal:99, tax:10.89, discount:0, total:109.89, currency:'USD', dueDate:'2025-03-10', status:'unpaid', issuedAt:'2025-02-01', paidAt:'—', createdAt:'2025-02-01 00:00', updatedAt:'2025-02-01 00:00' },
+  { id:'INV-2025-005', invNum:'INV-2025-005', tenantId:'TEN-0043', subId:'SUB-003', tenant:'UD Sumber Rejeki', plan:'FREE', planTag:'free', planSnap:'FREE — $0/mo', periodStart:'5 Mar 2025', periodEnd:'19 Mar 2025', subtotal:0, tax:0, discount:0, total:0, currency:'USD', dueDate:'—', status:'paid', issuedAt:'2025-03-05', paidAt:'2025-03-05', createdAt:'2025-03-05 08:00', updatedAt:'2025-03-05 08:00' },
+  { id:'INV-2025-006', invNum:'INV-2025-006', tenantId:'TEN-0045', subId:'SUB-005', tenant:'CV Berkah Transport', plan:'STARTER', planTag:'starter', planSnap:'STARTER — $49/mo', periodStart:'1 Nov 2024', periodEnd:'30 Nov 2024', subtotal:49, tax:5.39, discount:0, total:54.39, currency:'USD', dueDate:'2024-12-10', status:'overdue', issuedAt:'2024-11-01', paidAt:'—', createdAt:'2024-11-01 00:00', updatedAt:'2024-12-11 00:00' },
+  { id:'INV-2025-007', invNum:'INV-2025-007', tenantId:'TEN-0041', subId:'SUB-001', tenant:'PT Maju Bersama', plan:'STARTER', planTag:'starter', planSnap:'STARTER — $49/mo', periodStart:'1 Feb 2025', periodEnd:'28 Feb 2025', subtotal:49, tax:5.39, discount:0, total:54.39, currency:'USD', dueDate:'2025-03-10', status:'unpaid', issuedAt:'2025-02-01', paidAt:'—', createdAt:'2025-02-01 00:00', updatedAt:'2025-02-01 00:00' },
+  { id:'INV-2025-008', invNum:'INV-2025-008', tenantId:'TEN-0042', subId:'SUB-002', tenant:'CV Logistik Nusantara', plan:'BUSINESS', planTag:'business', planSnap:'BUSINESS — $99/mo', periodStart:'1 Mar 2025', periodEnd:'31 Mar 2025', subtotal:99, tax:10.89, discount:9.9, total:99.99, currency:'USD', dueDate:'2025-04-10', status:'unpaid', issuedAt:'2025-03-01', paidAt:'—', createdAt:'2025-03-01 00:00', updatedAt:'2025-03-01 00:00' },
+  { id:'INV-2025-009', invNum:'INV-2025-009', tenantId:'TEN-0047', subId:'SUB-007', tenant:'PT Nusa Indah Logistics', plan:'BUSINESS', planTag:'business', planSnap:'BUSINESS — $99/mo', periodStart:'1 Jan 2025', periodEnd:'31 Jan 2025', subtotal:99, tax:10.89, discount:0, total:109.89, currency:'USD', dueDate:'2025-02-05', status:'overdue', issuedAt:'2025-01-01', paidAt:'—', createdAt:'2025-01-01 00:00', updatedAt:'2025-02-06 00:00' },
+  { id:'INV-2025-010', invNum:'INV-2025-010', tenantId:'TEN-0048', subId:'SUB-008', tenant:'PT Garuda Ekspres', plan:'ENTERPRISE', planTag:'enterprise', planSnap:'ENTERPRISE — $299/yr', periodStart:'1 Feb 2025', periodEnd:'28 Feb 2025', subtotal:299, tax:32.89, discount:0, total:331.89, currency:'USD', dueDate:'2025-03-10', status:'cancelled', issuedAt:'2025-02-01', paidAt:'—', createdAt:'2025-02-01 00:00', updatedAt:'2025-02-15 10:30' },
+];
+
+const statusConfig = {
+  paid:      { label:'Paid',      cls:'s-paid',      pillTxt:'✓ Lunas' },
+  unpaid:    { label:'Unpaid',    cls:'s-unpaid',    pillTxt:'Menunggu Bayar' },
+  overdue:   { label:'Overdue',   cls:'s-overdue',   pillTxt:'⚠ Jatuh Tempo' },
+  cancelled: { label:'Cancelled', cls:'s-cancelled', pillTxt:'Dibatalkan' },
+};
+
+function fmt(n) { return '$' + (n === 0 ? '0.00' : n.toFixed(2)); }
+
+function renderRow(inv) {
+  const sc = statusConfig[inv.status];
+  const isOverdue = inv.status === 'overdue';
+  const dueCls = isOverdue ? 'td-overdue' : (inv.status === 'unpaid' ? 'td-warn' : '');
+  const actions = inv.status === 'paid' || inv.status === 'cancelled'
+    ? `<button class="action-btn" title="Lihat Detail" onclick="openDetail('${inv.id}')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>`
+    : `<button class="action-btn" title="Lihat Detail" onclick="openDetail('${inv.id}')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+       <button class="action-btn" title="Mark as Paid" onclick="openMarkPaid('${inv.id}')" style="color:var(--green)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></button>
+       <button class="action-btn danger" title="Cancel" onclick="openCancel('${inv.id}')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>`;
+
+  return `<tr data-status="${inv.status}" data-plan="${inv.plan}" data-search="${(inv.invNum + inv.tenant + inv.plan).toLowerCase()}">
+    <td><span class="td-mono">${inv.invNum}</span></td>
+    <td>
+      <div class="td-bold">${inv.tenant}</div>
+      <div class="td-sub">${inv.tenantId}</div>
+    </td>
+    <td><span class="plan-tag tag-${inv.planTag}">${inv.plan}</span></td>
+    <td>
+      <div style="font-size:12px;color:var(--text)">${inv.periodStart}</div>
+      <div class="td-sub">→ ${inv.periodEnd}</div>
+    </td>
+    <td class="td-right"><span class="td-amount">${fmt(inv.subtotal)}</span></td>
+    <td class="td-right"><span style="font-size:12.5px;color:var(--text3)">${fmt(inv.tax)}</span></td>
+    <td class="td-right"><span class="td-amount">${fmt(inv.total)}</span></td>
+    <td><span class="${dueCls}">${inv.dueDate}</span></td>
+    <td><span class="status-pill ${sc.cls}">${sc.label}</span></td>
+    <td><span class="td-mono">${inv.issuedAt}</span></td>
+    <td><div style="display:flex;gap:2px">${actions}</div></td>
+  </tr>`;
+}
+
+function renderTable(data) {
+  document.getElementById('invoiceTable').innerHTML = data.map(renderRow).join('');
+  document.getElementById('tableInfo').textContent = `Menampilkan ${data.length} dari ${invoices.length} invoice`;
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const st = document.getElementById('filterStatus').value;
+  const pl = document.getElementById('filterPlan').value;
+  const filtered = invoices.filter(inv => {
+    const matchQ = !q || (inv.invNum + inv.tenant + inv.plan).toLowerCase().includes(q);
+    const matchSt = !st || inv.status === st;
+    const matchPl = !pl || inv.plan === pl;
+    return matchQ && matchSt && matchPl;
+  });
+  renderTable(filtered);
+}
+
+let activeChip = 'all';
+function quickFilter(status, el) {
+  activeChip = status;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.style.fontWeight = '600';
+    if (c === el) {
+      c.style.opacity = '1';
+    } else {
+      c.style.opacity = '.6';
+    }
+  });
+  document.getElementById('filterStatus').value = status === 'all' ? '' : status;
+  filterTable();
+}
+
+// ===== MODAL HELPERS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ===== DETAIL MODAL =====
+function openDetail(id) {
+  const inv = invoices.find(i => i.id === id);
+  if (!inv) return;
+  const sc = statusConfig[inv.status];
+
+  document.getElementById('m-inv-num').textContent = inv.invNum;
+  document.getElementById('m-inv-num2').textContent = inv.invNum;
+  document.getElementById('m-tenant').textContent = inv.tenant;
+  document.getElementById('m-plan-tag').textContent = inv.plan;
+  document.getElementById('m-plan-tag').className = `plan-tag tag-${inv.planTag}`;
+  document.getElementById('m-status-pill').textContent = sc.label;
+  document.getElementById('m-status-pill').className = `status-pill ${sc.cls}`;
+  document.getElementById('m-total').textContent = inv.total.toFixed(2);
+  document.getElementById('m-total2').textContent = fmt(inv.total);
+  document.getElementById('m-period-start').textContent = inv.periodStart;
+  document.getElementById('m-period-end').textContent = inv.periodEnd;
+  document.getElementById('m-due').textContent = inv.dueDate;
+  document.getElementById('m-due').className = `bp-val${inv.status === 'overdue' ? ' td-overdue' : ''}`;
+  document.getElementById('m-id').textContent = inv.invNum;
+  document.getElementById('m-sub-id').textContent = inv.subId;
+  document.getElementById('m-tenant-id').textContent = inv.tenantId;
+  document.getElementById('m-plan-snap').textContent = inv.planSnap;
+  document.getElementById('m-issued').textContent = inv.issuedAt;
+  document.getElementById('m-paid-at').textContent = inv.paidAt;
+  document.getElementById('m-subtotal').textContent = fmt(inv.subtotal);
+  document.getElementById('m-tax').textContent = fmt(inv.tax);
+  document.getElementById('m-discount').textContent = inv.discount > 0 ? '-' + fmt(inv.discount) : '—';
+  document.getElementById('m-created').textContent = inv.createdAt;
+  document.getElementById('m-updated').textContent = inv.updatedAt;
+
+  const paidBadge = document.getElementById('m-paid-badge');
+  if (inv.status === 'paid') {
+    paidBadge.innerHTML = `<span style="font-size:12px;color:var(--green);font-weight:600">✓ Lunas pada ${inv.paidAt}</span>`;
+  } else if (inv.status === 'overdue') {
+    paidBadge.innerHTML = `<span style="font-size:12px;color:var(--red);font-weight:600">⚠ Jatuh tempo sejak ${inv.dueDate}</span>`;
+  } else {
+    paidBadge.innerHTML = '';
+  }
+
+  const footer = document.getElementById('detail-footer-actions');
+  if (inv.status === 'paid' || inv.status === 'cancelled') {
+    footer.innerHTML = `<button class="btn btn-outline" onclick="closeModal('modal-detail')">Tutup</button>`;
+  } else {
+    footer.innerHTML = `
+      <button class="btn btn-outline" onclick="closeModal('modal-detail')">Tutup</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-detail'); openCancel('${inv.id}')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        Cancel Invoice
+      </button>
+      <button class="btn btn-success" onclick="closeModal('modal-detail'); openMarkPaid('${inv.id}')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Mark as Paid
+      </button>`;
+  }
+
+  openModal('modal-detail');
+}
+
+// ===== MARK AS PAID =====
+function openMarkPaid(id) {
+  const inv = invoices.find(i => i.id === id);
+  if (inv) document.getElementById('mp-inv-num').textContent = inv.invNum;
+  openModal('modal-markpaid');
+}
+
+function confirmMarkPaid() {
+  closeModal('modal-markpaid');
+  openModal('modal-success');
+}
+
+// ===== CANCEL =====
+function openCancel(id) {
+  const inv = invoices.find(i => i.id === id);
+  if (inv) document.getElementById('cancel-inv-num').textContent = inv.invNum;
+  openModal('modal-cancel');
+}
+
+// ===== EXPORT EXCEL =====
+function setPreset(preset) {
+  const today = new Date();
+  let from, to;
+  if (preset === 'this_month') {
+    from = new Date(today.getFullYear(), today.getMonth(), 1);
+    to   = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+  } else if (preset === 'last_month') {
+    from = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    to   = new Date(today.getFullYear(), today.getMonth(), 0);
+  } else if (preset === 'this_quarter') {
+    const q = Math.floor(today.getMonth() / 3);
+    from = new Date(today.getFullYear(), q * 3, 1);
+    to   = new Date(today.getFullYear(), q * 3 + 3, 0);
+  } else if (preset === 'this_year') {
+    from = new Date(today.getFullYear(), 0, 1);
+    to   = new Date(today.getFullYear(), 11, 31);
+  } else if (preset === 'all') {
+    document.getElementById('export-date-from').value = '';
+    document.getElementById('export-date-to').value = '';
+    updateExportPreview();
+    return;
+  }
+  document.getElementById('export-date-from').value = from.toISOString().split('T')[0];
+  document.getElementById('export-date-to').value   = to.toISOString().split('T')[0];
+  updateExportPreview();
+}
+
+function updateExportPreview() {
+  const from   = document.getElementById('export-date-from').value;
+  const to     = document.getElementById('export-date-to').value;
+  const status = document.getElementById('export-status').value;
+  const preview = document.getElementById('export-preview');
+  const countEl = document.getElementById('export-count');
+
+  const filtered = invoices.filter(inv => {
+    const issued = inv.issuedAt;
+    const matchFrom   = !from   || issued >= from;
+    const matchTo     = !to     || issued <= to;
+    const matchStatus = !status || inv.status === status;
+    return matchFrom && matchTo && matchStatus;
+  });
+
+  preview.style.display = 'block';
+  countEl.textContent = filtered.length;
+}
+
+function doExport() {
+  const from   = document.getElementById('export-date-from').value;
+  const to     = document.getElementById('export-date-to').value;
+  const status = document.getElementById('export-status').value;
+
+  const filtered = invoices.filter(inv => {
+    const issued = inv.issuedAt;
+    const matchFrom   = !from   || issued >= from;
+    const matchTo     = !to     || issued <= to;
+    const matchStatus = !status || inv.status === status;
+    return matchFrom && matchTo && matchStatus;
+  });
+
+  if (filtered.length === 0) {
+    alert('Tidak ada invoice yang sesuai dengan filter yang dipilih.');
+    return;
+  }
+
+  // Build CSV-compatible content (Excel-ready)
+  const headers = ['Invoice #','Tenant','Tenant ID','Subscription ID','Plan','Billing Period Start','Billing Period End','Subtotal','Tax','Discount','Total','Due Date','Status','Issued At','Paid At'];
+  const rows = filtered.map(inv => [
+    inv.invNum, inv.tenant, inv.tenantId, inv.subId, inv.plan,
+    inv.periodStart, inv.periodEnd,
+    inv.subtotal.toFixed(2), inv.tax.toFixed(2), inv.discount.toFixed(2), inv.total.toFixed(2),
+    inv.dueDate, inv.status, inv.issuedAt, inv.paidAt
+  ]);
+
+  const csvContent = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'application/vnd.ms-excel' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const label = `invoice_export${from ? '_' + from : ''}${to ? '_to_' + to : ''}.xls`;
+  a.href = url; a.download = label; a.click();
+  URL.revokeObjectURL(url);
+  closeModal('modal-export');
+}
+
+// Live preview update on date/status change
+document.addEventListener('DOMContentLoaded', () => {
+  ['export-date-from','export-date-to','export-status'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateExportPreview);
+  });
+});
+
+// ===== INIT =====
+renderTable(invoices);
+</script>
+</body>
+</html>

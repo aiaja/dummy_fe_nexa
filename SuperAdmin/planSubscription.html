@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan & Subscription — SuperAdmin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f6fa;
+  --white: #ffffff;
+  --sidebar: #1a1f36;
+  --sidebar-hover: #252d4a;
+  --sidebar-active: #2d3660;
+  --sidebar-text: #8b93b5;
+  --sidebar-active-text: #ffffff;
+  --border: #e4e7f0;
+  --border2: #d1d5e8;
+  --text: #1a1f36;
+  --text2: #52607a;
+  --text3: #8b93b5;
+  --accent: #4361ee;
+  --accent-light: #eef1fd;
+  --accent-hover: #3451d1;
+  --green: #0ea569;
+  --green-light: #d1fae5;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --orange: #f59e0b;
+  --orange-light: #fef3c7;
+  --purple: #8b5cf6;
+  --purple-light: #ede9fe;
+  --cyan: #06b6d4;
+  --cyan-light: #cffafe;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,.15);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 13.5px; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 240px; min-height: 100vh; background: #fff;
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
+  border-right: 1px solid var(--border);
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-wordmark {
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-wordmark img { height: 28px; }
+.logo-nexa {
+  font-size: 18px; font-weight: 800; color: #1a1f36; letter-spacing: -.5px;
+  display: flex; align-items: center; gap: 2px;
+}
+.logo-nexa .logo-dot { color: #f97316; }
+.logo-product { font-size: 12px; color: var(--text2); font-weight: 500; margin-top: 0px; }
+
+.sidebar-nav { flex: 1; padding: 10px 12px; overflow-y: auto; }
+.nav-section-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px;
+  color: var(--text3); padding: 10px 8px 4px; 
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm);
+  color: var(--text2); cursor: pointer; transition: all .15s; margin-bottom: 2px;
+  font-size: 13.5px; font-weight: 500; text-decoration: none; user-select: none;
+}
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-item.active svg { opacity: 1; }
+.nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--green); color: #fff; padding: 1px 6px; border-radius: 20px; }
+.nav-item.active .nav-badge { background: rgba(255,255,255,.3); }
+
+.nav-sub { padding-left: 16px; }
+.nav-sub-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: var(--radius-sm);
+  color: var(--text3); cursor: pointer; transition: all .15s; margin-bottom: 1px;
+  font-size: 13px; font-weight: 500; text-decoration: none; user-select: none;
+  position: relative;
+}
+.nav-sub-item::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:16px; border-radius:2px; background:transparent; transition:.15s; }
+.nav-sub-item:hover { color: var(--text); }
+.nav-sub-item:hover::before { background: var(--border2); }
+.nav-sub-item.active { color: var(--accent); font-weight: 600; }
+.nav-sub-item.active::before { background: var(--accent); }
+
+.sidebar-logout {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+.btn-logout {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 10px; border-radius: var(--radius-sm);
+  background: #ef4444; color: #fff; font-size: 13.5px; font-weight: 600;
+  border: none; cursor: pointer; transition: background .15s; font-family: inherit;
+}
+.btn-logout:hover { background: #dc2626; }
+.btn-logout svg { width: 16px; height: 16px; }
+
+/* ===== MAIN ===== */
+.main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  background: var(--white); border-bottom: 1px solid var(--border); padding: 0 28px;
+  height: 58px; display: flex; align-items: center; justify-between; position: sticky; top: 0; z-index: 100;
+  box-shadow: var(--shadow);
+}
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
+.breadcrumb .sep { color: var(--text3); }
+.breadcrumb .current { color: var(--text); font-weight: 600; }
+
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-icon { width: 34px; height: 34px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); transition: all .15s; border: 1px solid var(--border); }
+.topbar-icon:hover { background: var(--bg); color: var(--text); }
+.topbar-icon svg { width: 16px; height: 16px; }
+.notif-dot { position: relative; }
+.notif-dot::after { content:''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--red); border-radius: 50%; border: 1.5px solid #fff; }
+
+.content { padding: 28px; flex: 1; }
+
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -.4px; }
+.page-desc { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* ===== TABS ===== */
+.tab-bar {
+  display: flex; gap: 0; border-bottom: 2px solid var(--border);
+  margin-bottom: 24px;
+}
+.tab-btn {
+  padding: 10px 20px; font-size: 13.5px; font-weight: 500; color: var(--text2);
+  cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: all .15s; display: flex; align-items: center; gap: 7px;
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+.tab-btn svg { width: 15px; height: 15px; }
+.tab-btn:hover { color: var(--accent); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab-count { font-size: 11px; background: var(--accent-light); color: var(--accent); padding: 1px 7px; border-radius: 20px; font-weight: 600; }
+.tab-count.green { background: var(--green-light); color: var(--green); }
+
+/* ===== PLAN TAB ===== */
+#tab-plan { display: block; }
+#tab-subscription { display: none; }
+
+.plan-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.plan-stats { display: flex; gap: 20px; }
+.plan-stat { font-size: 12.5px; color: var(--text2); }
+.plan-stat strong { color: var(--text); font-weight: 600; }
+
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; }
+.btn svg { width: 15px; height: 15px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border2); }
+.btn-outline:hover { background: var(--bg); }
+.btn-danger { background: var(--red-light); color: var(--red); border: none; }
+.btn-danger:hover { background: #fecaca; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+
+/* ===== PLAN CARDS ===== */
+.plans-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+.plan-card {
+  background: var(--white); border-radius: var(--radius); border: 1.5px solid var(--border);
+  padding: 22px; cursor: default; transition: all .2s; position: relative; overflow: visible;
+}
+.plan-card:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(67,97,238,.08); }
+.plan-card.popular { border-color: var(--accent); }
+.popular-badge {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px;
+  border-radius: 20px; letter-spacing: .4px; white-space: nowrap;
+}
+
+.plan-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.plan-name { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.2px; }
+.plan-desc { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+.status-pill {
+  font-size: 10.5px; font-weight: 600; padding: 2px 9px; border-radius: 20px;
+  letter-spacing: .2px; flex-shrink: 0;
+}
+.status-active { background: var(--green-light); color: var(--green); }
+.status-inactive { background: #f1f5f9; color: var(--text3); }
+.status-trial { background: var(--cyan-light); color: var(--cyan); }
+.status-suspended { background: var(--red-light); color: var(--red); }
+.status-pending { background: var(--orange-light); color: var(--orange); }
+.status-cancelled { background: #f1f5f9; color: var(--text3); }
+
+.plan-price { margin-bottom: 18px; }
+.plan-price-val { font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: -1px; line-height: 1; }
+.plan-price-val sup { font-size: 16px; vertical-align: super; font-weight: 600; letter-spacing: 0; }
+.plan-price-cycle { font-size: 12px; color: var(--text3); margin-top: 3px; }
+
+.plan-features { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+.plan-feature { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text2); }
+.feat-icon { width: 16px; height: 16px; background: var(--accent-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.feat-icon svg { width: 9px; height: 9px; fill: var(--accent); }
+.feat-val { font-weight: 600; color: var(--text); }
+
+.plan-actions { display: flex; gap: 8px; }
+.plan-actions .btn { flex: 1; justify-content: center; }
+
+.plan-footer { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.plan-footer-text { font-size: 11.5px; color: var(--text3); }
+.plan-footer-count { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+
+/* ===== SUBSCRIPTION TAB ===== */
+.toolbar {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: var(--white);
+  border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 7px 12px; min-width: 240px; flex: 1; max-width: 320px;
+}
+.search-box svg { width: 15px; height: 15px; color: var(--text3); flex-shrink: 0; }
+.search-box input { border: none; outline: none; font-size: 13px; color: var(--text); background: transparent; width: 100%; font-family: inherit; }
+.search-box input::placeholder { color: var(--text3); }
+
+.filter-select {
+  appearance: none; background: var(--white); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 7px 32px 7px 12px; font-size: 13px; color: var(--text); cursor: pointer; outline: none; font-family: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+
+/* Table */
+.table-wrap { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  background: #f8f9fc; padding: 11px 16px; text-align: left;
+  font-size: 11.5px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .5px;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+thead th:first-child { padding-left: 20px; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; cursor: pointer; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f9fafc; }
+tbody td { padding: 12px 16px; font-size: 13px; color: var(--text2); vertical-align: middle; }
+tbody td:first-child { padding-left: 20px; }
+.td-id { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text3); }
+.td-tenant { font-weight: 600; color: var(--text); }
+.td-tenant-sub { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+.plan-tag { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: var(--radius-sm); }
+.tag-free { background: #f1f5f9; color: var(--text2); }
+.tag-starter { background: var(--accent-light); color: var(--accent); }
+.tag-business { background: var(--purple-light); color: var(--purple); }
+.tag-enterprise { background: #fef3c7; color: #92400e; }
+.td-date { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.td-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.toggle { width: 32px; height: 18px; border-radius: 9px; position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0; }
+.toggle.on { background: var(--green); }
+.toggle.off { background: #d1d5e8; }
+.toggle::after { content: ''; position: absolute; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .2s; }
+.toggle.on::after { left: 16px; }
+.toggle.off::after { left: 2px; }
+.action-btn { width: 30px; height: 30px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: none; background: transparent; color: var(--text3); transition: all .15s; }
+.action-btn:hover { background: var(--bg); color: var(--text); }
+.action-btn svg { width: 14px; height: 14px; }
+
+.table-footer { padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); background: #f8f9fc; }
+.table-footer-info { font-size: 12.5px; color: var(--text3); }
+.pagination { display: flex; gap: 4px; }
+.page-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text2); transition: all .15s; }
+.page-btn:hover, .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(15,20,40,.55);
+  z-index: 900; align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white); border-radius: 14px; width: 100%; max-width: 480px;
+  box-shadow: var(--shadow-lg); animation: slideUp .2s ease;
+}
+.modal-lg { max-width: 680px; }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-header { padding: 22px 24px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.modal-close { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; background: var(--bg); color: var(--text2); transition: all .15s; }
+.modal-close:hover { background: var(--border); }
+.modal-close svg { width: 15px; height: 15px; }
+.modal-body { padding: 22px 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid.full { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.span2 { grid-column: 1 / -1; }
+label { font-size: 12.5px; font-weight: 600; color: var(--text2); }
+.form-input, .form-select {
+  padding: 8px 12px; border: 1.5px solid var(--border2); border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text); outline: none; font-family: inherit; background: #fff; transition: border-color .15s;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(67,97,238,.08); }
+.form-input-prefix { position: relative; }
+.form-input-prefix span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 13px; }
+.form-input-prefix .form-input { padding-left: 24px; }
+.form-hint { font-size: 11.5px; color: var(--text3); }
+.form-select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+
+/* Detail Modal */
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.detail-section { padding: 18px 0; border-bottom: 1px solid var(--border); }
+.detail-section:last-child { border-bottom: none; }
+.detail-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text3); margin-bottom: 12px; }
+.detail-rows { display: flex; flex-direction: column; gap: 8px; }
+.detail-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.detail-label { font-size: 12px; color: var(--text3); flex-shrink: 0; }
+.detail-val { font-size: 12.5px; color: var(--text); font-weight: 500; text-align: right; }
+.detail-val.mono { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+
+/* Confirm modal */
+.confirm-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+.confirm-icon.danger { background: var(--red-light); }
+.confirm-icon.danger svg { width: 24px; height: 24px; color: var(--red); }
+.confirm-text { text-align: center; }
+.confirm-text h4 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.confirm-text p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+.empty-state svg { width: 40px; height: 40px; margin: 0 auto 12px; opacity: .4; }
+.empty-state p { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-nexa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-right:2px">
+        <rect width="24" height="24" rx="6" fill="#4361ee"/>
+        <path d="M6 17L10 7l4 7 2-3 2 3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      nexa<span class="logo-dot">.</span>
+    </div>
+    <div class="logo-product">Diesel Track</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="dashboard.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item active" href="planSubscription.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Plan & Subscription
+    </a>
+    <a class="nav-item" href="invoiceManagement.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v2m-6 10h6m-6 0a2 2 0 01-2-2v-4a2 2 0 012-2h6a2 2 0 012 2v4a2 2 0 01-2 2m-6 0H9"/></svg>
+        Invoice Management
+    </a>
+    <a class="nav-item" href="paymentManagement.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Payment Management
+    </a>
+  </nav>
+
+  <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span>Plan & Subscription</span>
+      <span class="sep">/</span>
+      <span class="current" id="breadcrumb-current">Plan</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-icon notif-dot" title="Notifications">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div class="topbar-icon" title="Settings">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title" id="page-title">Plan Management</div>
+        <div class="page-desc" id="page-desc">Kelola paket subscription dan pricing</div>
+      </div>
+      <button class="btn btn-primary" id="main-action-btn" onclick="openPlanModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Add Plan
+      </button>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-btn-plan" onclick="switchTab('plan', null)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Plan
+        <span class="tab-count">4</span>
+      </button>
+      <button class="tab-btn" id="tab-btn-subscription" onclick="switchTab('subscription', null)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Subscription
+        <span class="tab-count green">24</span>
+      </button>
+    </div>
+
+    <!-- ===== TAB: PLAN ===== -->
+    <div id="tab-plan">
+      <div class="plan-toolbar">
+        <div class="plan-stats">
+          <span class="plan-stat"><strong>4</strong> Total Plans</span>
+          <span class="plan-stat"><strong>24</strong> Active Subscriptions</span>
+          <span class="plan-stat"><strong>$4,826</strong> MRR</span>
+        </div>
+      </div>
+
+      <div class="plans-grid">
+        <!-- FREE -->
+        <div class="plan-card">
+          <div class="plan-head">
+            <div>
+              <div class="plan-name">FREE</div>
+              <div class="plan-desc">Trial Plan</div>
+            </div>
+            <span class="status-pill status-active">ACTIVE</span>
+          </div>
+          <div class="plan-price">
+            <div class="plan-price-val"><sup>$</sup>0</div>
+            <div class="plan-price-cycle">per month</div>
+          </div>
+          <div class="plan-features">
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">5</span> Vehicles</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">5</span> Devices</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span>14-day trial</span>
+            </div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-outline btn-sm" onclick="openPlanModal('free')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="openDeleteModal('FREE')">Delete</button>
+          </div>
+          <div class="plan-footer">
+            <span class="plan-footer-text">Active subs</span>
+            <span class="plan-footer-count">5</span>
+          </div>
+        </div>
+
+        <!-- STARTER -->
+        <div class="plan-card popular">
+          <div class="popular-badge">⭐ POPULAR</div>
+          <div class="plan-head">
+            <div>
+              <div class="plan-name">STARTER</div>
+              <div class="plan-desc">For small teams</div>
+            </div>
+            <span class="status-pill status-active">ACTIVE</span>
+          </div>
+          <div class="plan-price">
+            <div class="plan-price-val"><sup>$</sup>49</div>
+            <div class="plan-price-cycle">per month</div>
+          </div>
+          <div class="plan-features">
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">25</span> Vehicles</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">25</span> Devices</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span>Monthly billing</span>
+            </div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-outline btn-sm" onclick="openPlanModal('starter')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="openDeleteModal('STARTER')">Delete</button>
+          </div>
+          <div class="plan-footer">
+            <span class="plan-footer-text">Active subs</span>
+            <span class="plan-footer-count">8</span>
+          </div>
+        </div>
+
+        <!-- BUSINESS -->
+        <div class="plan-card">
+          <div class="plan-head">
+            <div>
+              <div class="plan-name">BUSINESS</div>
+              <div class="plan-desc">For growing teams</div>
+            </div>
+            <span class="status-pill status-active">ACTIVE</span>
+          </div>
+          <div class="plan-price">
+            <div class="plan-price-val"><sup>$</sup>99</div>
+            <div class="plan-price-cycle">per month</div>
+          </div>
+          <div class="plan-features">
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">100</span> Vehicles</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">100</span> Devices</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span>Monthly billing</span>
+            </div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-outline btn-sm" onclick="openPlanModal('business')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="openDeleteModal('BUSINESS')">Delete</button>
+          </div>
+          <div class="plan-footer">
+            <span class="plan-footer-text">Active subs</span>
+            <span class="plan-footer-count">9</span>
+          </div>
+        </div>
+
+        <!-- ENTERPRISE -->
+        <div class="plan-card">
+          <div class="plan-head">
+            <div>
+              <div class="plan-name">ENTERPRISE</div>
+              <div class="plan-desc">For large fleets</div>
+            </div>
+            <span class="status-pill status-active">ACTIVE</span>
+          </div>
+          <div class="plan-price">
+            <div class="plan-price-val"><sup>$</sup>299</div>
+            <div class="plan-price-cycle">per year</div>
+          </div>
+          <div class="plan-features">
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">Unlimited</span> Vehicles</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span><span class="feat-val">Unlimited</span> Devices</span>
+            </div>
+            <div class="plan-feature">
+              <div class="feat-icon"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#4361ee" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+              <span>Yearly billing</span>
+            </div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-outline btn-sm" onclick="openPlanModal('enterprise')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="openDeleteModal('ENTERPRISE')">Delete</button>
+          </div>
+          <div class="plan-footer">
+            <span class="plan-footer-text">Active subs</span>
+            <span class="plan-footer-count">2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: SUBSCRIPTION ===== -->
+    <div id="tab-subscription" style="display:none">
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Cari tenant, plan, ID...">
+        </div>
+        <select class="filter-select">
+          <option value="">Semua Status</option>
+          <option>Active</option>
+          <option>Trial</option>
+          <option>Suspended</option>
+          <option>Expired</option>
+          <option>Cancelled</option>
+        </select>
+        <select class="filter-select">
+          <option value="">Semua Plan</option>
+          <option>FREE</option>
+          <option>STARTER</option>
+          <option>BUSINESS</option>
+          <option>ENTERPRISE</option>
+        </select>
+        <select class="filter-select">
+          <option value="">Auto Renew</option>
+          <option>On</option>
+          <option>Off</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tenant</th>
+              <th>Plan</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Trial End</th>
+              <th>Status</th>
+              <th>Auto Renew</th>
+              <th>Created At</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="openDetailModal(0)">
+              <td>
+                <div class="td-tenant">PT Maju Bersama</div>
+                <div class="td-tenant-sub">TEN-0041</div>
+              </td>
+              <td><span class="plan-tag tag-starter">STARTER</span></td>
+              <td><span class="td-date">2025-01-15</span></td>
+              <td><span class="td-date">2026-01-15</span></td>
+              <td><span class="td-date">—</span></td>
+              <td><span class="status-pill status-active">Active</span></td>
+              <td>
+                <div class="td-toggle">
+                  <div class="toggle on"></div>
+                  <span style="color:var(--green); font-weight:500">On</span>
+                </div>
+              </td>
+              <td><span class="td-date">2025-01-10</span></td>
+              <td>
+                <button class="action-btn" title="Lihat Detail">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr onclick="openDetailModal(1)">
+              <td>
+                <div class="td-tenant">CV Logistik Nusantara</div>
+                <div class="td-tenant-sub">TEN-0042</div>
+              </td>
+              <td><span class="plan-tag tag-business">BUSINESS</span></td>
+              <td><span class="td-date">2025-02-01</span></td>
+              <td><span class="td-date">2026-02-01</span></td>
+              <td><span class="td-date">—</span></td>
+              <td><span class="status-pill status-active">Active</span></td>
+              <td>
+                <div class="td-toggle">
+                  <div class="toggle on"></div>
+                  <span style="color:var(--green); font-weight:500">On</span>
+                </div>
+              </td>
+              <td><span class="td-date">2025-01-28</span></td>
+              <td>
+                <button class="action-btn" title="Lihat Detail">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr onclick="openDetailModal(2)">
+              <td>
+                <div class="td-tenant">UD Sumber Rejeki</div>
+                <div class="td-tenant-sub">TEN-0043</div>
+              </td>
+              <td><span class="plan-tag tag-free">FREE</span></td>
+              <td><span class="td-date">2025-03-05</span></td>
+              <td><span class="td-date">2025-03-19</span></td>
+              <td><span class="td-date">2025-03-19</span></td>
+              <td><span class="status-pill status-trial">Trial</span></td>
+              <td>
+                <div class="td-toggle">
+                  <div class="toggle off"></div>
+                  <span style="color:var(--text3); font-weight:500">Off</span>
+                </div>
+              </td>
+              <td><span class="td-date">2025-03-05</span></td>
+              <td>
+                <button class="action-btn" title="Lihat Detail">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr onclick="openDetailModal(3)">
+              <td>
+                <div class="td-tenant">PT Armada Kencana</div>
+                <div class="td-tenant-sub">TEN-0044</div>
+              </td>
+              <td><span class="plan-tag tag-enterprise">ENTERPRISE</span></td>
+              <td><span class="td-date">2024-06-01</span></td>
+              <td><span class="td-date">2025-06-01</span></td>
+              <td><span class="td-date">—</span></td>
+              <td><span class="status-pill status-active">Active</span></td>
+              <td>
+                <div class="td-toggle">
+                  <div class="toggle on"></div>
+                  <span style="color:var(--green); font-weight:500">On</span>
+                </div>
+              </td>
+              <td><span class="td-date">2024-05-28</span></td>
+              <td>
+                <button class="action-btn" title="Lihat Detail">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr onclick="openDetailModal(4)">
+              <td>
+                <div class="td-tenant">CV Berkah Transport</div>
+                <div class="td-tenant-sub">TEN-0045</div>
+              </td>
+              <td><span class="plan-tag tag-starter">STARTER</span></td>
+              <td><span class="td-date">2024-11-10</span></td>
+              <td><span class="td-date">2025-02-10</span></td>
+              <td><span class="td-date">—</span></td>
+              <td><span class="status-pill status-suspended">Suspended</span></td>
+              <td>
+                <div class="td-toggle">
+                  <div class="toggle off"></div>
+                  <span style="color:var(--text3); font-weight:500">Off</span>
+                </div>
+              </td>
+              <td><span class="td-date">2024-11-08</span></td>
+              <td>
+                <button class="action-btn" title="Lihat Detail">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr onclick="openDetailModal(5)">
+              <td>
+                <div class="td-tenant">PT Sejahtera Abadi</div>
+                <div class="td-tenant-sub">TEN-0046</div>
+              </td>
+              <td><span class="plan-tag tag-business">BUSINESS</span></td>
+              <td><span class="td-date">2025-01-20</span></td>
+              <td><span class="td-date">2026-01-20</span></td>
+              <td><span class="td-date">—</span></td>
+              <td><span class="status-pill status-active">Active</span></td>
+              <td>
+                <div class="td-toggle">
+                  <div class="toggle on"></div>
+                  <span style="color:var(--green); font-weight:500">On</span>
+                </div>
+              </td>
+              <td><span class="td-date">2025-01-18</span></td>
+              <td>
+                <button class="action-btn" title="Lihat Detail">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <div class="table-footer-info">Menampilkan 6 dari 24 subscription</div>
+          <div class="pagination">
+            <div class="page-btn active">1</div>
+            <div class="page-btn">2</div>
+            <div class="page-btn">3</div>
+            <div class="page-btn">4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ADD/EDIT PLAN ===== -->
+<div class="modal-overlay" id="modal-plan">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="plan-modal-title">Tambah Plan Baru</div>
+      <button class="modal-close" onclick="closeModal('modal-plan')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group span2">
+          <label>Plan Name *</label>
+          <input class="form-input" id="plan-name" placeholder="e.g., PREMIUM" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label>Price *</label>
+          <div class="form-input-prefix">
+            <span>$</span>
+            <input class="form-input" id="plan-price" type="number" placeholder="0" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Billing Cycle *</label>
+          <select class="form-select" id="plan-billing">
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vehicle Limit *</label>
+          <input class="form-input" id="plan-vehicle" type="number" placeholder="e.g., 25">
+          <span class="form-hint">Masukkan -1 untuk unlimited</span>
+        </div>
+        <div class="form-group">
+          <label>Device Limit *</label>
+          <input class="form-input" id="plan-device" type="number" placeholder="e.g., 25">
+          <span class="form-hint">Masukkan -1 untuk unlimited</span>
+        </div>
+        <div class="form-group span2">
+          <label>Description</label>
+          <input class="form-input" id="plan-desc-input" placeholder="e.g., For small teams">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-select" id="plan-status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="form-group" style="align-items:flex-start; padding-top:4px">
+          <label style="margin-bottom:8px">Mark as Popular</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;color:var(--text2)">
+            <input type="checkbox" id="plan-popular" style="width:16px;height:16px;accent-color:var(--accent)">
+            Tampilkan badge Popular
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-plan')">Batal</button>
+      <button class="btn btn-primary" onclick="savePlan()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Simpan Plan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: DELETE CONFIRM ===== -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="padding:32px 28px 24px">
+      <div class="confirm-icon danger">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <div class="confirm-text">
+        <h4>Hapus Plan <span id="delete-plan-name"></span>?</h4>
+        <p>Action ini tidak bisa dibatalkan. Pastikan tidak ada tenant aktif yang menggunakan plan ini sebelum menghapus.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-delete')">Batal</button>
+      <button class="btn" style="background:var(--red);color:#fff" onclick="closeModal('modal-delete')">Ya, Hapus Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: SUBSCRIPTION DETAIL ===== -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Detail Subscription</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px;font-family:'JetBrains Mono',monospace" id="detail-sub-id">SUB-001</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-detail')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <!-- Tenant Info Banner -->
+      <div style="background:var(--accent-light);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px" id="detail-avatar">PT</div>
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--text)" id="detail-tenant-name">PT Maju Bersama</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:1px" id="detail-tenant-id">TEN-0041 · Jakarta, Indonesia</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="status-pill status-active" id="detail-status">Active</span>
+          <span class="plan-tag tag-starter" id="detail-plan-tag">STARTER</span>
+        </div>
+      </div>
+
+      <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:0">
+        <!-- Subscription Info -->
+        <div style="padding-right:24px;border-right:1px solid var(--border)">
+          <div class="detail-section-title">Informasi Subscription</div>
+          <div class="detail-rows">
+            <div class="detail-row">
+              <span class="detail-label">Subscription ID</span>
+              <span class="detail-val mono" id="detail-id">SUB-001</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Plan ID</span>
+              <span class="detail-val mono" id="detail-plan-id">PLN-002</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Start Date</span>
+              <span class="detail-val mono" id="detail-start">2025-01-15</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">End Date</span>
+              <span class="detail-val mono" id="detail-end">2026-01-15</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Trial End Date</span>
+              <span class="detail-val mono" id="detail-trial">—</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Auto Renew</span>
+              <span class="detail-val" id="detail-renew" style="color:var(--green);font-weight:600">✓ Enabled</span>
+            </div>
+          </div>
+
+          <div class="detail-section-title" style="margin-top:20px">Timestamp</div>
+          <div class="detail-rows">
+            <div class="detail-row">
+              <span class="detail-label">Created At</span>
+              <span class="detail-val mono" id="detail-created">2025-01-10 09:00</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Updated At</span>
+              <span class="detail-val mono" id="detail-updated">2025-01-10 09:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tenant Detail -->
+        <div style="padding-left:24px">
+          <div class="detail-section-title">Data Tenant</div>
+          <div class="detail-rows">
+            <div class="detail-row">
+              <span class="detail-label">Nama Perusahaan</span>
+              <span class="detail-val" id="detail-company">PT Maju Bersama</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">PIC / Owner</span>
+              <span class="detail-val" id="detail-pic">Budi Santoso</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Email</span>
+              <span class="detail-val" id="detail-email">budi@majubersama.co.id</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">No. Telepon</span>
+              <span class="detail-val" id="detail-phone">+62 811-2345-678</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Kota</span>
+              <span class="detail-val" id="detail-city">Jakarta Selatan</span>
+            </div>
+
+          </div>
+
+          <div style="margin-top:20px;padding:12px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border)">
+            <div style="font-size:11.5px;color:var(--text3);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Quick Action</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center">Lihat Invoice</button>
+              <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center">Lihat Tenant</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-detail')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const sampleData = [
+  { id:'SUB-001', planId:'PLN-002', tenant:'PT Maju Bersama', tenantId:'TEN-0041', plan:'STARTER', planTag:'starter', start:'2025-01-15', end:'2026-01-15', trial:'—', status:'active', statusLabel:'Active', renew:true, created:'2025-01-10 09:00', updated:'2025-01-10 09:00', company:'PT Maju Bersama', pic:'Budi Santoso', email:'budi@majubersama.co.id', phone:'+62 811-2345-678', city:'Jakarta Selatan', vehicles:'18 / 25', devices:'18 / 25' },
+  { id:'SUB-002', planId:'PLN-003', tenant:'CV Logistik Nusantara', tenantId:'TEN-0042', plan:'BUSINESS', planTag:'business', start:'2025-02-01', end:'2026-02-01', trial:'—', status:'active', statusLabel:'Active', renew:true, created:'2025-01-28 10:30', updated:'2025-01-28 10:30', company:'CV Logistik Nusantara', pic:'Andi Wijaya', email:'andi@logistik-nusantara.com', phone:'+62 812-3456-789', city:'Surabaya', vehicles:'62 / 100', devices:'55 / 100' },
+  { id:'SUB-003', planId:'PLN-001', tenant:'UD Sumber Rejeki', tenantId:'TEN-0043', plan:'FREE', planTag:'free', start:'2025-03-05', end:'2025-03-19', trial:'2025-03-19', status:'trial', statusLabel:'Trial', renew:false, created:'2025-03-05 08:00', updated:'2025-03-05 08:00', company:'UD Sumber Rejeki', pic:'Dewi Rahayu', email:'dewi@sumberrejeki.id', phone:'+62 813-4567-890', city:'Semarang', vehicles:'2 / 5', devices:'2 / 5' },
+  { id:'SUB-004', planId:'PLN-004', tenant:'PT Armada Kencana', tenantId:'TEN-0044', plan:'ENTERPRISE', planTag:'enterprise', start:'2024-06-01', end:'2025-06-01', trial:'—', status:'active', statusLabel:'Active', renew:true, created:'2024-05-28 14:00', updated:'2025-01-01 00:00', company:'PT Armada Kencana', pic:'Reza Firmansyah', email:'reza@armadakencana.co.id', phone:'+62 821-5678-901', city:'Bandung', vehicles:'245 / ∞', devices:'240 / ∞' },
+  { id:'SUB-005', planId:'PLN-002', tenant:'CV Berkah Transport', tenantId:'TEN-0045', plan:'STARTER', planTag:'starter', start:'2024-11-10', end:'2025-02-10', trial:'—', status:'suspended', statusLabel:'Suspended', renew:false, created:'2024-11-08 11:00', updated:'2025-02-12 09:00', company:'CV Berkah Transport', pic:'Hadi Kusuma', email:'hadi@berkahtransport.id', phone:'+62 817-6789-012', city:'Yogyakarta', vehicles:'0 / 25', devices:'0 / 25' },
+  { id:'SUB-006', planId:'PLN-003', tenant:'PT Sejahtera Abadi', tenantId:'TEN-0046', plan:'BUSINESS', planTag:'business', start:'2025-01-20', end:'2026-01-20', trial:'—', status:'active', statusLabel:'Active', renew:true, created:'2025-01-18 16:00', updated:'2025-01-18 16:00', company:'PT Sejahtera Abadi', pic:'Siti Nurhaliza', email:'siti@sejahteraabadi.co.id', phone:'+62 819-7890-123', city:'Medan', vehicles:'78 / 100', devices:'75 / 100' },
+];
+
+const planDefaults = {
+  free:       { name:'FREE', price:'0', billing:'monthly', vehicle:'5', device:'5', desc:'Trial Plan', status:'active', popular:false },
+  starter:    { name:'STARTER', price:'49', billing:'monthly', vehicle:'25', device:'25', desc:'For small teams', status:'active', popular:true },
+  business:   { name:'BUSINESS', price:'99', billing:'monthly', vehicle:'100', device:'100', desc:'For growing teams', status:'active', popular:false },
+  enterprise: { name:'ENTERPRISE', price:'299', billing:'yearly', vehicle:'-1', device:'-1', desc:'For large fleets', status:'active', popular:false },
+};
+
+// ===== NAVIGATION =====
+function setNav(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function switchTab(tab, el) {
+  // Update tab buttons
+  document.getElementById('tab-btn-plan').classList.toggle('active', tab === 'plan');
+  document.getElementById('tab-btn-subscription').classList.toggle('active', tab === 'subscription');
+
+  // Update nav sub items
+  document.querySelectorAll('.nav-sub-item').forEach((item, i) => {
+    item.classList.toggle('active', (tab === 'plan' && i === 0) || (tab === 'subscription' && i === 1));
+  });
+
+  // Show/hide tabs
+  document.getElementById('tab-plan').style.display = tab === 'plan' ? 'block' : 'none';
+  document.getElementById('tab-subscription').style.display = tab === 'subscription' ? 'block' : 'none';
+
+  // Update header
+  const titles = { plan: ['Plan Management', 'Kelola paket subscription dan pricing'], subscription: ['Subscription Overview', 'Monitor status subscription seluruh tenant'] };
+  document.getElementById('page-title').textContent = titles[tab][0];
+  document.getElementById('page-desc').textContent = titles[tab][1];
+  document.getElementById('breadcrumb-current').textContent = tab === 'plan' ? 'Plan' : 'Subscription';
+
+  // Show/hide action button
+  const btn = document.getElementById('main-action-btn');
+  if (tab === 'subscription') {
+    btn.style.display = 'none';
+  } else {
+    btn.style.display = '';
+    btn.textContent = ''; 
+    btn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add Plan';
+    btn.onclick = () => openPlanModal();
+  }
+}
+
+// ===== MODALS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if(e.target === el) el.classList.remove('open'); });
+});
+
+function openPlanModal(planKey) {
+  const isEdit = !!planKey;
+  document.getElementById('plan-modal-title').textContent = isEdit ? `Edit Plan` : 'Tambah Plan Baru';
+  if (isEdit && planDefaults[planKey]) {
+    const d = planDefaults[planKey];
+    document.getElementById('plan-name').value = d.name;
+    document.getElementById('plan-price').value = d.price;
+    document.getElementById('plan-billing').value = d.billing;
+    document.getElementById('plan-vehicle').value = d.vehicle;
+    document.getElementById('plan-device').value = d.device;
+    document.getElementById('plan-desc-input').value = d.desc;
+    document.getElementById('plan-status').value = d.status;
+    document.getElementById('plan-popular').checked = d.popular;
+  } else {
+    document.getElementById('plan-name').value = '';
+    document.getElementById('plan-price').value = '';
+    document.getElementById('plan-billing').value = 'monthly';
+    document.getElementById('plan-vehicle').value = '';
+    document.getElementById('plan-device').value = '';
+    document.getElementById('plan-desc-input').value = '';
+    document.getElementById('plan-status').value = 'active';
+    document.getElementById('plan-popular').checked = false;
+  }
+  openModal('modal-plan');
+}
+
+function savePlan() {
+  closeModal('modal-plan');
+}
+
+let deletePlanName = '';
+function openDeleteModal(name) {
+  deletePlanName = name;
+  document.getElementById('delete-plan-name').textContent = name;
+  openModal('modal-delete');
+}
+
+const statusMap = {
+  active: 'status-active', trial: 'status-trial', suspended: 'status-suspended',
+  expired: 'status-cancelled', cancelled: 'status-cancelled'
+};
+
+function openDetailModal(idx) {
+  const d = sampleData[idx];
+  document.getElementById('detail-sub-id').textContent = d.id;
+  document.getElementById('detail-avatar').textContent = d.tenant.split(' ').slice(0,2).map(w=>w[0]).join('');
+  document.getElementById('detail-tenant-name').textContent = d.tenant;
+  document.getElementById('detail-tenant-id').textContent = d.tenantId + ' · Indonesia';
+  
+  const statusEl = document.getElementById('detail-status');
+  statusEl.textContent = d.statusLabel;
+  statusEl.className = 'status-pill ' + (statusMap[d.status] || 'status-inactive');
+  
+  const planTagEl = document.getElementById('detail-plan-tag');
+  planTagEl.textContent = d.plan;
+  planTagEl.className = 'plan-tag tag-' + d.planTag;
+
+  document.getElementById('detail-id').textContent = d.id;
+  document.getElementById('detail-plan-id').textContent = d.planId;
+  document.getElementById('detail-start').textContent = d.start;
+  document.getElementById('detail-end').textContent = d.end;
+  document.getElementById('detail-trial').textContent = d.trial;
+  document.getElementById('detail-renew').textContent = d.renew ? '✓ Enabled' : '✗ Disabled';
+  document.getElementById('detail-renew').style.color = d.renew ? 'var(--green)' : 'var(--text3)';
+  document.getElementById('detail-created').textContent = d.created;
+  document.getElementById('detail-updated').textContent = d.updated;
+  document.getElementById('detail-company').textContent = d.company;
+  document.getElementById('detail-pic').textContent = d.pic;
+  document.getElementById('detail-email').textContent = d.email;
+  document.getElementById('detail-phone').textContent = d.phone;
+  document.getElementById('detail-city').textContent = d.city;
+
+  openModal('modal-detail');
+}
+</script>
+</body>
+</html>

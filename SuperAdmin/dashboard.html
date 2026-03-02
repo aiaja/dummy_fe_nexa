@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — SuperAdmin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f6fa;
+  --white: #ffffff;
+  --border: #e4e7f0;
+  --border2: #d1d5e8;
+  --text: #1a1f36;
+  --text2: #52607a;
+  --text3: #8b93b5;
+  --accent: #4361ee;
+  --accent-light: #eef1fd;
+  --accent-hover: #3451d1;
+  --green: #0ea569;
+  --green-light: #d1fae5;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --orange: #f59e0b;
+  --orange-light: #fef3c7;
+  --purple: #8b5cf6;
+  --purple-light: #ede9fe;
+  --cyan: #06b6d4;
+  --cyan-light: #cffafe;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,.15);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 13.5px; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 240px; min-height: 100vh; background: #fff;
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
+  border-right: 1px solid var(--border);
+}
+.sidebar-logo {
+  padding: 20px 20px 16px; display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-nexa { font-size: 18px; font-weight: 800; color: #1a1f36; letter-spacing: -.5px; display: flex; align-items: center; gap: 2px; }
+.logo-nexa .logo-dot { color: #f97316; }
+.logo-product { font-size: 12px; color: var(--text2); font-weight: 500; }
+.sidebar-nav { flex: 1; padding: 10px 12px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm);
+  color: var(--text2); cursor: pointer; transition: all .15s; margin-bottom: 2px;
+  font-size: 13.5px; font-weight: 500; text-decoration: none; user-select: none;
+}
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--green); color: #fff; padding: 1px 6px; border-radius: 20px; }
+.nav-item.active .nav-badge { background: rgba(255,255,255,.3); }
+.nav-sub { padding-left: 16px; }
+.nav-sub-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: var(--radius-sm);
+  color: var(--text3); cursor: pointer; transition: all .15s; margin-bottom: 1px;
+  font-size: 13px; font-weight: 500; text-decoration: none; user-select: none; position: relative;
+}
+.nav-sub-item::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:16px; border-radius:2px; background:transparent; transition:.15s; }
+.nav-sub-item:hover { color: var(--text); }
+.nav-sub-item.active { color: var(--accent); font-weight: 600; }
+.nav-sub-item.active::before { background: var(--accent); }
+.sidebar-logout { padding: 16px 12px; border-top: 1px solid var(--border); }
+.btn-logout {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 10px; border-radius: var(--radius-sm);
+  background: #ef4444; color: #fff; font-size: 13.5px; font-weight: 600;
+  border: none; cursor: pointer; transition: background .15s; font-family: inherit;
+}
+.btn-logout:hover { background: #dc2626; }
+.btn-logout svg { width: 16px; height: 16px; }
+
+/* ===== MAIN ===== */
+.main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  background: var(--white); border-bottom: 1px solid var(--border); padding: 0 28px;
+  height: 58px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow);
+}
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
+.breadcrumb .current { color: var(--text); font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-icon { width: 34px; height: 34px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); transition: all .15s; border: 1px solid var(--border); }
+.topbar-icon:hover { background: var(--bg); color: var(--text); }
+.topbar-icon svg { width: 16px; height: 16px; }
+.notif-dot { position: relative; }
+.notif-dot::after { content:''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--red); border-radius: 50%; border: 1.5px solid #fff; }
+.content { padding: 28px; flex: 1; }
+
+/* ===== PAGE HEADER ===== */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -.4px; }
+.page-desc  { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.header-date { font-size: 12.5px; color: var(--text3); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 14px; }
+
+/* ===== KPI CARDS ===== */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  position: relative; overflow: hidden;
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: var(--radius) var(--radius) 0 0;
+}
+.kpi-blue::before   { background: var(--accent); }
+.kpi-green::before  { background: var(--green); }
+.kpi-cyan::before   { background: var(--cyan); }
+.kpi-red::before    { background: var(--red); }
+
+.kpi-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.kpi-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kpi-icon svg { width: 18px; height: 18px; }
+.ki-blue   { background: var(--accent-light); color: var(--accent); }
+.ki-green  { background: var(--green-light); color: var(--green); }
+.ki-cyan   { background: var(--cyan-light); color: var(--cyan); }
+.ki-red    { background: var(--red-light); color: var(--red); }
+.kpi-label { font-size: 12px; color: var(--text3); font-weight: 500; }
+.kpi-val   { font-size: 32px; font-weight: 700; color: var(--text); letter-spacing: -1.5px; line-height: 1; margin-top: 6px; }
+.kpi-subs  { display: flex; flex-direction: column; gap: 3px; }
+.kpi-sub   { font-size: 12px; display: flex; align-items: center; gap: 5px; }
+.kpi-sub strong { font-weight: 600; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot-green  { background: var(--green); }
+.dot-blue   { background: var(--accent); }
+.dot-orange { background: var(--orange); }
+.dot-red    { background: var(--red); }
+
+/* ===== MRR CARDS ===== */
+.mrr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.mrr-card {
+  border-radius: var(--radius); padding: 18px 20px; color: #fff;
+  box-shadow: var(--shadow-md); position: relative; overflow: hidden;
+}
+.mrr-card::after {
+  content: ''; position: absolute; bottom: -20px; right: -20px;
+  width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,.08);
+}
+.mrr-bg-1 { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+.mrr-bg-2 { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+.mrr-bg-3 { background: linear-gradient(135deg, #4361ee, #3451d1); }
+.mrr-bg-4 { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+.mrr-label { font-size: 12px; opacity: .85; font-weight: 500; margin-bottom: 6px; }
+.mrr-val   { font-size: 24px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
+.mrr-trend { font-size: 11.5px; opacity: .8; margin-top: 8px; }
+
+/* ===== CHARTS ROW ===== */
+.charts-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow);
+}
+.chart-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.chart-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.chart-desc  { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.chart-filters { display: flex; gap: 4px; }
+.q-btn {
+  padding: 4px 11px; font-size: 12px; font-weight: 500; border-radius: var(--radius-sm);
+  border: 1px solid var(--border2); background: #fff; color: var(--text2); cursor: pointer;
+  transition: all .15s; font-family: inherit;
+}
+.q-btn:hover, .q-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.growth-circle {
+  width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #ec4899, #db2777);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0; box-shadow: 0 4px 12px rgba(236,72,153,.35);
+}
+.growth-pct  { font-size: 18px; font-weight: 800; line-height: 1; }
+.growth-text { font-size: 9px; opacity: .85; font-weight: 600; letter-spacing: .3px; }
+
+/* ===== BOTTOM ROW ===== */
+.bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ===== TABLE ===== */
+.table-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow);
+}
+.table-card-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.table-card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.table-card-meta  { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.view-all-btn { font-size: 12.5px; font-weight: 600; color: var(--accent); background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; font-family: inherit; }
+.view-all-btn:hover { text-decoration: underline; }
+table { width: 100%; border-collapse: collapse; }
+thead th { background: #f8f9fc; padding: 9px 16px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); }
+thead th:first-child { padding-left: 20px; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f9fafc; }
+tbody td { padding: 11px 16px; font-size: 12.5px; color: var(--text2); vertical-align: middle; }
+tbody td:first-child { padding-left: 20px; }
+.td-mono   { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text3); }
+.td-bold   { font-weight: 600; color: var(--text); }
+.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--text); }
+.td-overdue { color: var(--red) !important; font-weight: 600; }
+.status-pill { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+.s-pending  { background: var(--orange-light); color: #92400e; }
+.s-overdue  { background: var(--red-light); color: var(--red); }
+.link-btn { font-size: 12px; font-weight: 600; color: var(--accent); background: none; border: none; cursor: pointer; font-family: inherit; }
+.link-btn:hover { text-decoration: underline; }
+.table-footer { padding: 10px 20px; background: #f8f9fc; border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
+.table-footer-text { font-size: 12px; color: var(--text3); }
+
+/* ===== LOG ACTIVITY ===== */
+.log-list { padding: 0; }
+.log-item {
+  padding: 13px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 10px; transition: background .1s;
+}
+.log-item:last-child { border-bottom: none; }
+.log-item:hover { background: #f9fafc; }
+.log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.ld-blue   { background: var(--accent); }
+.ld-green  { background: var(--green); }
+.ld-red    { background: var(--red); }
+.ld-orange { background: var(--orange); }
+.ld-purple { background: var(--purple); }
+.log-content { flex: 1; min-width: 0; }
+.log-event { font-size: 12.5px; color: var(--text); font-weight: 500; }
+.log-event strong { color: var(--text); font-weight: 700; }
+.log-time  { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.log-badge {
+  font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 20px;
+  flex-shrink: 0; margin-top: 2px; letter-spacing: .2px;
+}
+.lb-info   { background: var(--accent-light); color: var(--accent); }
+.lb-success{ background: var(--green-light); color: var(--green); }
+.lb-warn   { background: var(--orange-light); color: #92400e; }
+.lb-danger { background: var(--red-light); color: var(--red); }
+.lb-system { background: var(--purple-light); color: var(--purple); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-nexa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-right:2px">
+        <rect width="24" height="24" rx="6" fill="#4361ee"/>
+        <path d="M6 17L10 7l4 7 2-3 2 3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      nexa<span class="logo-dot">.</span>
+    </div>
+    <div class="logo-product">Diesel Track</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="dashboard.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="planSubscription.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Plan & Subscription
+    </a>
+    <a class="nav-item" href="invoiceManagement.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v2m-6 10h6m-6 0a2 2 0 01-2-2v-4a2 2 0 012-2h6a2 2 0 012 2v4a2 2 0 01-2 2m-6 0H9"/></svg>
+        Invoice Management
+    </a>
+    <a class="nav-item" href="paymentManagement.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Payment Management
+    </a>
+  </nav>
+
+  <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span class="current">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-icon notif-dot">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div class="topbar-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--border)">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">JD</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text)">John Doe</div>
+          <div style="font-size:11px;color:var(--text3)">Super Admin</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">SuperAdmin Dashboard</div>
+        <div class="page-desc">Platform-wide tenant management and monitoring</div>
+      </div>
+      <div class="header-date">📅 Feb 20, 2026</div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">Total Tenants</div>
+            <div class="kpi-val">24</div>
+          </div>
+          <div class="kpi-icon ki-blue">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          </div>
+        </div>
+        <div class="kpi-subs">
+          <div class="kpi-sub"><span class="dot dot-green"></span><strong>18</strong>&nbsp;<span style="color:var(--text3)">Active</span></div>
+          <div class="kpi-sub"><span class="dot dot-blue"></span><strong>4</strong>&nbsp;<span style="color:var(--text3)">Trial</span></div>
+          <div class="kpi-sub"><span class="dot dot-orange"></span><strong>2</strong>&nbsp;<span style="color:var(--text3)">Needs Attention</span></div>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-green">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">Active Subscriptions</div>
+            <div class="kpi-val">18</div>
+          </div>
+          <div class="kpi-icon ki-green">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-subs">
+          <div class="kpi-sub"><span class="dot dot-green"></span><strong>75%</strong>&nbsp;<span style="color:var(--text3)">dari total tenant</span></div>
+          <div class="kpi-sub" style="color:var(--green);font-weight:600">↑ +2 bulan ini</div>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-cyan">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">Trial Accounts</div>
+            <div class="kpi-val">4</div>
+          </div>
+          <div class="kpi-icon ki-cyan">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-subs">
+          <div class="kpi-sub"><span class="dot" style="background:var(--cyan)"></span><strong>14-day</strong>&nbsp;<span style="color:var(--text3)">trial period</span></div>
+          <div class="kpi-sub"><span class="dot dot-orange"></span><strong>1</strong>&nbsp;<span style="color:var(--text3)">expires in 3 days</span></div>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-red">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">Needs Attention</div>
+            <div class="kpi-val">2</div>
+          </div>
+          <div class="kpi-icon ki-red">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-subs">
+          <div class="kpi-sub"><span class="dot dot-red"></span><strong>1</strong>&nbsp;<span style="color:var(--text3)">Suspended</span></div>
+          <div class="kpi-sub"><span class="dot dot-orange"></span><strong>1</strong>&nbsp;<span style="color:var(--text3)">Expired</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MRR Cards -->
+    <div class="mrr-grid">
+      <div class="mrr-card mrr-bg-1">
+        <div class="mrr-label">Total MRR</div>
+        <div class="mrr-val">$41,000</div>
+        <div class="mrr-trend">↑ +8.4% vs last month</div>
+      </div>
+      <div class="mrr-card mrr-bg-2">
+        <div class="mrr-label">Net New MRR</div>
+        <div class="mrr-val">$22,000</div>
+        <div class="mrr-trend">↑ +4 new tenants</div>
+      </div>
+      <div class="mrr-card mrr-bg-3">
+        <div class="mrr-label">Expansion MRR</div>
+        <div class="mrr-val">$17,000</div>
+        <div class="mrr-trend">↑ 3 plan upgrades</div>
+      </div>
+      <div class="mrr-card mrr-bg-4">
+        <div class="mrr-label">Churned MRR</div>
+        <div class="mrr-val">$4,800</div>
+        <div class="mrr-trend">↓ 2 tenants churned</div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <!-- MRR Line Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Monthly Recurring Revenue</div>
+            <div class="chart-desc">Total · Net New · Expansion · Churned</div>
+          </div>
+          <div class="chart-filters">
+            <button class="q-btn active" onclick="setQ(this,'Q1')">Q1</button>
+            <button class="q-btn" onclick="setQ(this,'Q2')">Q2</button>
+            <button class="q-btn" onclick="setQ(this,'Q3')">Q3</button>
+            <button class="q-btn" onclick="setQ(this,'Q4')">Q4</button>
+          </div>
+        </div>
+        <canvas id="mrrChart" height="110"></canvas>
+      </div>
+
+      <!-- Growth Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">MRR Net Growth</div>
+            <div class="chart-desc">Last 12 months</div>
+          </div>
+          <div class="growth-circle">
+            <div class="growth-pct">52%</div>
+            <div class="growth-text">YoY</div>
+          </div>
+        </div>
+        <canvas id="growthChart" height="145"></canvas>
+      </div>
+    </div>
+
+    <!-- Pending Invoice Cards -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">
+
+      <!-- Pending Count -->
+      <div class="kpi-card" style="border-top:3px solid var(--orange)">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">Pending Invoices</div>
+            <div class="kpi-val" style="color:var(--orange)">9</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--orange-light);color:var(--orange)">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-subs">
+          <div class="kpi-sub"><span class="dot dot-orange"></span><strong>$3,860</strong>&nbsp;<span style="color:var(--text3)">total nilai pending</span></div>
+          <div class="kpi-sub"><span class="dot dot-blue"></span><strong>7 tenant</strong>&nbsp;<span style="color:var(--text3)">belum bayar</span></div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:flex-end">
+          <button class="view-all-btn" style="font-size:11.5px">Lihat Invoice <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px;margin-left:2px" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Overdue Count -->
+      <div class="kpi-card" style="border-top:3px solid var(--red)">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">Invoice Overdue</div>
+            <div class="kpi-val" style="color:var(--red)">5</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--red-light);color:var(--red)">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-subs">
+          <div class="kpi-sub"><span class="dot dot-red"></span><strong>$2,498</strong>&nbsp;<span style="color:var(--text3)">total overdue</span></div>
+          <div class="kpi-sub" style="color:var(--red);font-weight:600">⚠ Perlu tindakan segera</div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:flex-end">
+          <button class="view-all-btn" style="font-size:11.5px;color:var(--red)">Lihat Overdue <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px;margin-left:2px" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Total Invoice This Month -->
+      <div class="kpi-card" style="border-top:3px solid var(--accent)">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label">Total Invoice Bulan Ini</div>
+            <div class="kpi-val">42</div>
+          </div>
+          <div class="kpi-icon ki-blue">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-subs">
+          <div class="kpi-sub"><span class="dot dot-green"></span><strong>28 lunas</strong>&nbsp;<span style="color:var(--text3)">($18,420)</span></div>
+          <div class="kpi-sub" style="color:var(--green);font-weight:600">↑ +6 dari bulan lalu</div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:flex-end">
+          <button class="view-all-btn" style="font-size:11.5px">Semua Invoice <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px;margin-left:2px" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Activity full width -->
+    <div class="bottom-row" style="grid-template-columns:1fr">
+
+      <!-- Log Activity -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <div>
+            <div class="table-card-title">Log Activity</div>
+            <div class="table-card-meta">System-wide event log · real-time</div>
+          </div>
+          <button class="view-all-btn">
+            View All
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="log-list">
+          <div class="log-item">
+            <div class="log-dot ld-green"></div>
+            <div class="log-content">
+              <div class="log-event"><strong>PT Maju Bersama</strong> berhasil membayar invoice INV-2026-001</div>
+              <div class="log-time">2026-02-20 · 14:22:10</div>
+            </div>
+            <span class="log-badge lb-success">PAYMENT</span>
+          </div>
+          <div class="log-item">
+            <div class="log-dot ld-blue"></div>
+            <div class="log-content">
+              <div class="log-event"><strong>CV Logistik Nusantara</strong> upgrade plan dari STARTER ke BUSINESS</div>
+              <div class="log-time">2026-02-20 · 11:05:44</div>
+            </div>
+            <span class="log-badge lb-info">PLAN</span>
+          </div>
+          <div class="log-item">
+            <div class="log-dot ld-red"></div>
+            <div class="log-content">
+              <div class="log-event"><strong>CV Berkah Transport</strong> otomatis di-suspend karena invoice overdue</div>
+              <div class="log-time">2026-02-20 · 09:00:01</div>
+            </div>
+            <span class="log-badge lb-danger">SUSPEND</span>
+          </div>
+          <div class="log-item">
+            <div class="log-dot ld-orange"></div>
+            <div class="log-content">
+              <div class="log-event"><strong>UD Sumber Rejeki</strong> trial akan berakhir dalam 3 hari</div>
+              <div class="log-time">2026-02-20 · 08:00:00</div>
+            </div>
+            <span class="log-badge lb-warn">TRIAL</span>
+          </div>
+          <div class="log-item">
+            <div class="log-dot ld-purple"></div>
+            <div class="log-content">
+              <div class="log-event">Plan <strong>ENTERPRISE</strong> diupdate — vehicle limit diubah ke Unlimited</div>
+              <div class="log-time">2026-02-19 · 17:30:22</div>
+            </div>
+            <span class="log-badge lb-system">SYSTEM</span>
+          </div>
+          <div class="log-item">
+            <div class="log-dot ld-green"></div>
+            <div class="log-content">
+              <div class="log-event">Tenant baru <strong>PT Garuda Ekspres</strong> terdaftar dan memulai trial</div>
+              <div class="log-time">2026-02-19 · 14:11:05</div>
+            </div>
+            <span class="log-badge lb-success">NEW</span>
+          </div>
+          <div class="log-item">
+            <div class="log-dot ld-red"></div>
+            <div class="log-content">
+              <div class="log-event">Payment <strong>PAY-2025-007</strong> gagal — card declined (PT Armada)</div>
+              <div class="log-time">2026-02-19 · 10:21:02</div>
+            </div>
+            <span class="log-badge lb-danger">FAILED</span>
+          </div>
+          <div class="log-item">
+            <div class="log-dot ld-blue"></div>
+            <div class="log-content">
+              <div class="log-event">Invoice <strong>INV-2026-003</strong> digenerate untuk PT Vale Indonesia</div>
+              <div class="log-time">2026-02-18 · 00:00:01</div>
+            </div>
+            <span class="log-badge lb-info">INVOICE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// MRR Line Chart
+const mrrCtx = document.getElementById('mrrChart').getContext('2d');
+const mrrData = {
+  Q1: {
+    labels: ['Jan', 'Feb', 'Mar'],
+    total:  [35000, 37000, 39000],
+    newMrr: [18000, 20000, 22000],
+    expand: [12000, 13000, 14000],
+    churn:  [5000,  6000,  7000],
+  },
+  Q2: {
+    labels: ['Apr', 'May', 'Jun'],
+    total:  [38000, 40000, 42000],
+    newMrr: [21000, 23000, 25000],
+    expand: [13500, 14500, 15000],
+    churn:  [6500,  7500,  8000],
+  },
+  Q3: {
+    labels: ['Jul', 'Aug', 'Sep'],
+    total:  [45000, 43000, 44000],
+    newMrr: [27000, 24000, 26000],
+    expand: [16000, 15500, 16500],
+    churn:  [8500,  7800,  8200],
+  },
+  Q4: {
+    labels: ['Oct', 'Nov', 'Dec'],
+    total:  [47000, 46000, 48000],
+    newMrr: [29000, 27500, 30000],
+    expand: [17500, 17000, 18000],
+    churn:  [9000,  8800,  9500],
+  },
+};
+
+const mrrChart = new Chart(mrrCtx, {
+  type: 'line',
+  data: {
+    labels: mrrData.Q1.labels,
+    datasets: [
+      { label: 'Total MRR',     data: mrrData.Q1.total,  borderColor: '#4361ee', backgroundColor: 'rgba(67,97,238,.08)', fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: '#4361ee' },
+      { label: 'Net New MRR',   data: mrrData.Q1.newMrr, borderColor: '#0ea569', backgroundColor: 'transparent', tension: 0.4, borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#0ea569' },
+      { label: 'Expansion MRR', data: mrrData.Q1.expand, borderColor: '#06b6d4', backgroundColor: 'transparent', tension: 0.4, borderWidth: 2, borderDash: [5,4], pointRadius: 3, pointBackgroundColor: '#06b6d4' },
+      { label: 'Churned MRR',   data: mrrData.Q1.churn,  borderColor: '#8b5cf6', backgroundColor: 'transparent', tension: 0.4, borderWidth: 2, borderDash: [5,4], pointRadius: 3, pointBackgroundColor: '#8b5cf6' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { font: { family: 'Inter', size: 11 }, boxWidth: 12, padding: 16, color: '#52607a' } },
+      tooltip: { backgroundColor: '#1a1f36', titleFont: { family: 'Inter', size: 12 }, bodyFont: { family: 'JetBrains Mono', size: 11 }, padding: 10, callbacks: { label: ctx => ` ${ctx.dataset.label}: $${(ctx.raw/1000).toFixed(0)}k` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#8b93b5' } },
+      y: { grid: { color: '#f0f2f8' }, ticks: { font: { family: 'Inter', size: 11 }, color: '#8b93b5', callback: v => '$' + (v/1000).toFixed(0) + 'k' } }
+    }
+  }
+});
+
+function setQ(btn, q) {
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = mrrData[q];
+  mrrChart.data.labels = d.labels;
+  mrrChart.data.datasets[0].data = d.total;
+  mrrChart.data.datasets[1].data = d.newMrr;
+  mrrChart.data.datasets[2].data = d.expand;
+  mrrChart.data.datasets[3].data = d.churn;
+  mrrChart.update('active');
+}
+
+// Growth Bar Chart
+const growthCtx = document.getElementById('growthChart').getContext('2d');
+new Chart(growthCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [{
+      label: 'Growth %',
+      data: [8, 12, 18, 22, 28, 25, 32, 15, 20, 35, 38, 42],
+      backgroundColor: ctx => {
+        const v = ctx.raw;
+        return v >= 30 ? '#ec4899' : v >= 20 ? '#f472b6' : '#fbcfe8';
+      },
+      borderRadius: 5,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: '#1a1f36', callbacks: { label: ctx => ` Growth: ${ctx.raw}%` }, titleFont: { family: 'Inter', size: 12 }, bodyFont: { family: 'JetBrains Mono', size: 11 }, padding: 10 }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 }, color: '#8b93b5' } },
+      y: { grid: { color: '#f0f2f8' }, ticks: { font: { family: 'Inter', size: 11 }, color: '#8b93b5', callback: v => v + '%' } }
+    }
+  }
+});
+</script>
+</body>
+</html>

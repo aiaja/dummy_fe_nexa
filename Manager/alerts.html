@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DieselTrack — Alerts Central Log</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--blue-50:#eff6ff;--blue-600:#2563eb;--blue-700:#1d4ed8;
+--red-50:#fef2f2;--red-200:#fecaca;--red-500:#ef4444;--red-600:#dc2626;--red-700:#b91c1c;
+--amber-50:#fffbeb;--amber-200:#fde68a;--amber-500:#f59e0b;--amber-600:#d97706;--amber-700:#b45309;
+--emerald-50:#ecfdf5;--emerald-100:#d1fae5;--emerald-200:#a7f3d0;--emerald-500:#10b981;--emerald-600:#059669;--emerald-700:#047857;
+--slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-400:#94a3b8;--slate-500:#64748b;--slate-700:#334155;--slate-800:#1e293b;--slate-900:#0f172a;
+--gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;--gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;--gray-700:#374151;--gray-800:#1f2937;--gray-900:#111827;
+--violet-50:#f5f3ff;--violet-600:#7c3aed;
+--orange-50:#fff7ed;--orange-500:#f97316;
+--purple-50:#faf5ff;--purple-500:#a855f7;
+--sky-50:#f0f9ff;--sky-500:#0ea5e9;
+--indigo-50:#eef2ff;--indigo-500:#6366f1;
+--rose-50:#fff1f2;--rose-500:#f43f5e;
+}
+html,body{height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--gray-50);color:var(--gray-900);font-size:14px}
+body{display:flex;height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px}
+/* ── Sidebar ── */
+    #sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      transition: width 0.3s ease;
+      overflow: hidden;
+    }
+
+    #sidebar.collapsed {
+      width: 64px;
+      min-width: 64px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #2563eb;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-text .title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .logo-text .sub {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .sidebar-toggle {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      color: #9ca3af;
+      display: flex;
+    }
+
+    .sidebar-toggle:hover {
+      background: #f3f4f6;
+    }
+
+    .role-badge {
+      margin: 12px 16px;
+      padding: 6px 8px;
+      background: #eff6ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .role-badge span {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+    .role-badge .sub {
+      margin-left: auto;
+      font-size: 11px;
+      color: #93c5fd;
+    }
+
+    nav {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4b5563;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .nav-item.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .nav-item.active svg {
+      color: #fff;
+    }
+
+    .nav-item svg {
+      flex-shrink: 0;
+      color: #9ca3af;
+    }
+
+    .nav-item.active svg {
+      color: #fff !important;
+    }
+
+    .nav-item:hover svg {
+      color: #6b7280;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .nav-children {
+      padding-left: 16px;
+    }
+
+    .nav-child {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      transition: background 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-child:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .sidebar-user {
+      padding: 12px;
+      border-top: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .user-row:hover {
+      background: #f9fafb;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-info .name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .user-info .role {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    #sidebar.collapsed .logo-text,
+    #sidebar.collapsed .role-badge,
+    #sidebar.collapsed .nav-label,
+    #sidebar.collapsed .nav-badge,
+    #sidebar.collapsed .nav-children,
+    #sidebar.collapsed .user-info,
+    #sidebar.collapsed .nav-chevron {
+      display: none;
+    }
+
+    #sidebar.collapsed .user-row {
+      justify-content: center;
+    }
+
+    #sidebar.collapsed .sidebar-logo {
+      justify-content: center;
+    }
+
+    #sidebar.collapsed .sidebar-toggle {
+      margin-left: 0;
+    }
+    .sidebar-logout {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+.btn-logout {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 10px; border-radius: var(--radius-sm);
+  background: #ef4444; color: #fff; font-size: 13.5px; font-weight: 600;
+  border: none; cursor: pointer; transition: background .15s; font-family: inherit;
+}
+.btn-logout:hover { background: #dc2626; }
+.btn-logout svg { width: 16px; height: 16px; }
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--gray-200);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-500)}
+.bc-current{font-weight:600;color:var(--gray-900)}
+.tb-right{display:flex;align-items:center;gap:16px}
+.status-pill{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gray-500)}
+.bell-wrap{position:relative;cursor:pointer}
+.bell-num{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--red-500);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700}
+#content{flex:1;overflow-y:auto}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+.pg{padding:24px;min-height:100%}
+
+/* PAGE HEADER */
+.pg-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.pg-title{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;color:var(--gray-900)}
+.pg-title-icon{width:32px;height:32px;background:#fee2e2;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.pg-sub{font-size:12px;color:var(--gray-500);margin-top:4px}
+.hdr-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid transparent;cursor:pointer;font-size:12px;font-weight:600;transition:all .15s}
+.btn-outline{background:#fff;border-color:var(--gray-200);color:var(--gray-600)}
+.btn-outline:hover{background:var(--gray-50)}
+.btn-primary{background:var(--blue-600);color:#fff}
+.btn-primary:hover{background:var(--blue-700)}
+.date-chip{display:flex;align-items:center;gap:8px;font-size:12px;background:#fff;border:1px solid var(--gray-200);padding:8px 12px;border-radius:8px;color:var(--gray-700);font-weight:500}
+
+/* SUMMARY GRID */
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.sum-card{background:#fff;border-radius:12px;border:1px solid var(--gray-200);padding:20px;cursor:pointer;transition:all .2s}
+.sum-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.09)}
+.sum-card.red{border-color:var(--red-200)}.sum-card.red:hover{border-color:#fca5a5}
+.sum-card.amber{border-color:var(--amber-200)}.sum-card.amber:hover{border-color:#fcd34d}
+.sum-card.slate{border-color:var(--slate-200)}.sum-card.slate:hover{border-color:var(--slate-300)}
+.sum-card.emerald{border-color:var(--emerald-200)}.sum-card.emerald:hover{border-color:#6ee7b7}
+.card-hr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative}
+.ci-red{background:var(--red-50)}.ci-amber{background:var(--amber-50)}.ci-slate{background:var(--slate-100)}.ci-em{background:var(--emerald-50)}
+.card-count{font-size:28px;font-weight:700;color:var(--gray-900);font-variant-numeric:tabular-nums}
+.card-lbl{font-size:13px;font-weight:600;margin-top:4px}
+.cl-red{color:var(--red-600)}.cl-amber{color:var(--amber-600)}.cl-slate{color:var(--slate-600)}.cl-em{color:var(--emerald-600)}
+.card-sub{font-size:11px;color:var(--gray-400);margin-top:2px}
+
+/* Pulse */
+.pulse-dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--red-500)}
+.pulse-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--red-500);animation:pr 1.5s cubic-bezier(.215,.61,.355,1) infinite}
+@keyframes pr{0%{transform:scale(1);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.blink{animation:blink 1.5s ease-in-out infinite}
+
+/* TABLE CARD */
+.tbl-card{background:#fff;border-radius:12px;border:1px solid var(--gray-200);overflow:hidden}
+
+/* TABS */
+.tabs-bar{display:flex;align-items:center;border-bottom:1px solid var(--gray-100);padding:0 16px;gap:4px}
+.tabs-inner{display:flex;gap:4px;padding:12px 0;flex:1}
+.tab-btn{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--gray-500);transition:all .15s}
+.tab-btn:hover{background:var(--gray-100);color:var(--gray-800)}
+.tab-btn.active{background:var(--blue-600);color:#fff}
+.tab-count{font-size:10px;font-weight:700;padding:2px 6px;border-radius:9999px;background:var(--gray-100);color:var(--gray-500)}
+.tab-btn.active .tab-count{background:rgba(255,255,255,.2);color:#fff}
+.flt-toggle{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--gray-500);transition:all .15s}
+.flt-toggle:hover{background:var(--gray-100)}
+.flt-toggle.on{background:var(--blue-50);color:var(--blue-600)}
+.flt-badge{width:18px;height:18px;border-radius:50%;background:var(--blue-600);color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center}
+
+/* FILTER PANEL */
+.flt-panel{display:none;padding:16px;background:var(--gray-50);border-bottom:1px solid var(--gray-100)}
+.flt-panel.open{display:block}
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{width:100%;padding:10px 36px;border:1px solid var(--gray-200);border-radius:8px;font-size:12px;background:#fff;outline:none;transition:all .15s}
+.search-wrap input:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.s-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray-400);pointer-events:none}
+.s-clr{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:var(--gray-300);display:none;padding:2px}
+.s-clr:hover{color:var(--gray-500)}
+.type-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.type-lbl{font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+.type-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--gray-200);background:#fff;cursor:pointer;font-size:11px;font-weight:600;color:var(--gray-500);transition:all .15s}
+.type-chip:hover{border-color:var(--gray-300)}
+.type-chip.on{border-color:currentColor;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.clr-types{font-size:11px;color:var(--gray-400);border:none;background:none;cursor:pointer;display:none;align-items:center;gap:4px}
+.clr-types:hover{color:var(--red-500)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid var(--gray-100)}
+th{padding:12px 16px;text-align:left;font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--gray-50);transition:background .15s}
+tbody tr:hover{background:rgba(37,99,235,.02)}
+tbody tr.unread{background:rgba(239,68,68,.03)}
+td{padding:14px 16px;vertical-align:middle}
+.aid-cell{display:flex;align-items:center;gap:8px}
+.u-dot{width:8px;height:8px;border-radius:50%;background:var(--red-500);flex-shrink:0;animation:blink 1.5s ease-in-out infinite}
+.aid{font-size:11px;font-family:monospace;color:var(--gray-600);font-weight:600}
+.ts-main{font-size:11px;font-family:monospace;color:var(--gray-700);font-weight:600}
+.ts-loc{display:flex;align-items:center;gap:4px;margin-top:2px}
+.ts-loc span{font-size:11px;color:var(--gray-400);max-width:155px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fleet-cell{display:flex;align-items:center;gap:10px}
+.fleet-ico{width:28px;height:28px;border-radius:8px;background:var(--slate-100);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fleet-id{font-size:13px;font-weight:700;color:var(--gray-800)}
+.fleet-drv{font-size:11px;color:var(--gray-400)}
+.type-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:600}
+.sev-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700}
+.sev-badge.critical{background:var(--red-600);color:#fff}
+.sev-badge.warning{background:var(--amber-500);color:#fff}
+.sev-badge.info{background:var(--slate-500);color:#fff}
+.st-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:600;text-transform:capitalize}
+.st-pill.unread{background:#fee2e2;color:var(--red-700)}
+.st-pill.read{background:var(--gray-100);color:var(--gray-600)}
+.st-pill.resolved{background:var(--emerald-100);color:var(--emerald-700)}
+.st-dot{width:6px;height:6px;border-radius:50%}
+.st-dot.unread{background:var(--red-500);animation:blink 1.5s ease-in-out infinite}
+.st-dot.read{background:var(--gray-400)}
+.st-dot.resolved{background:var(--emerald-500)}
+.det-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--blue-600);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;box-shadow:0 1px 3px rgba(37,99,235,.3)}
+.det-btn:hover{background:var(--blue-700)}
+.empty-state{text-align:center;padding:64px 16px;color:var(--gray-400)}
+.tbl-footer{padding:12px 16px;border-top:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;background:var(--gray-50)}
+.ft-count{font-size:11px;color:var(--gray-400)}.ft-count strong{color:var(--gray-600)}
+.ft-live{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--gray-400)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald-400);animation:blink 2s ease-in-out infinite}
+
+/* TYPE COLORS */
+.speed{color:var(--orange-500);background:var(--orange-50)}
+.fueldrop{color:var(--red-500);background:var(--red-50)}
+.zone{color:var(--purple-500);background:var(--purple-50)}
+.fuel{color:var(--amber-500);background:var(--amber-50)}
+.idle{color:var(--sky-500);background:var(--sky-50)}
+.refueling{color:var(--indigo-500);background:var(--indigo-50)}
+.hours{color:var(--rose-500);background:var(--rose-50)}
+
+/* MODAL */
+#modal-bd{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+#modal-bd.open{display:flex}
+.modal-ov{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.modal{position:relative;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:100%;max-width:560px;border:1px solid var(--gray-200);overflow:hidden}
+.modal-hd{padding:20px 24px;border-bottom:1px solid}
+.modal-hd.critical{background:var(--red-50);border-color:var(--red-200)}
+.modal-hd.warning{background:var(--amber-50);border-color:var(--amber-200)}
+.modal-hd.info{background:var(--slate-50);border-color:var(--slate-200)}
+.modal-hd-row{display:flex;align-items:flex-start;justify-content:space-between}
+.modal-hd-left{display:flex;align-items:center;gap:12px}
+.modal-type-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-id-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.modal-aid{font-size:11px;font-family:monospace;color:var(--gray-500)}
+.modal-title{font-size:15px;font-weight:700;color:var(--gray-900)}
+.modal-cls{padding:6px;border-radius:8px;border:none;background:rgba(255,255,255,.5);cursor:pointer;color:var(--gray-400);transition:all .15s}
+.modal-cls:hover{background:rgba(255,255,255,.9);color:var(--gray-700)}
+.modal-body{overflow-y:auto;max-height:60vh;padding:20px 24px;display:flex;flex-direction:column;gap:20px}
+.sec-title{font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.i-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.i-grid.c3{grid-template-columns:1fr 1fr 1fr}
+.i-box{background:var(--gray-50);border-radius:10px;padding:12px;border:1px solid var(--gray-100)}
+.i-box.sp2{grid-column:span 2}
+.i-box.amb{background:var(--amber-50);border-color:#fde68a}
+.i-lbl{font-size:10px;color:var(--gray-400);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.i-lbl.amb{color:var(--amber-600);font-weight:600}
+.i-val{font-size:12px;font-weight:700;color:var(--gray-800)}
+.i-val.mono{font-family:monospace}
+.i-val.red{color:var(--red-600)}.i-val.amb{color:var(--amber-600)}.i-val.em{color:var(--emerald-600)}
+.ev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loc-box{background:var(--slate-900);border-radius:10px;padding:12px 16px;border:1px solid var(--slate-700);display:flex;align-items:center;gap:14px}
+.loc-ico{width:32px;height:32px;border-radius:8px;background:rgba(37,99,235,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.loc-name{font-size:13px;font-weight:600;color:#fff}
+.loc-coords{font-size:11px;color:var(--slate-400);font-family:monospace;margin-top:2px}
+.loc-zone{margin-left:auto;font-size:11px;color:var(--slate-500);background:var(--slate-800);padding:4px 8px;border-radius:6px;font-family:monospace;white-space:nowrap}
+.modal-ft{padding:16px 24px;border-top:1px solid var(--gray-100);background:var(--gray-50);display:flex;gap:10px}
+.btn-bl{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:10px 16px;background:var(--blue-600);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-bl:hover{background:var(--blue-700)}
+.btn-em{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:10px 16px;background:var(--emerald-600);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-em:hover{background:var(--emerald-700)}
+.btn-nt{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;background:#fff;color:var(--gray-600);border:1px solid var(--gray-200);border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-nt:hover{background:var(--gray-50)}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.dash-kpi{background:#fff;border-radius:12px;border:1px solid var(--gray-200);padding:20px}
+.dash-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.dash-kpi-count{font-size:28px;font-weight:700;color:var(--gray-900)}
+.dash-kpi-lbl{font-size:13px;font-weight:600;color:var(--gray-700);margin-top:4px}
+.dash-kpi-sub{font-size:11px;color:var(--gray-400);margin-top:2px}
+.dash-map{background:#fff;border-radius:12px;border:1px solid var(--gray-200);height:220px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);flex-direction:column;gap:8px}
+
+/* UNDER CONSTRUCTION */
+.uc{display:flex;align-items:center;justify-content:center;height:calc(100vh - 50px)}
+.uc-inner{text-align:center}
+.uc-icon{width:64px;height:64px;background:var(--gray-100);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.uc-title{font-size:20px;font-weight:700;color:var(--gray-700);text-transform:capitalize;margin-bottom:4px}
+.uc-sub{font-size:13px;color:var(--gray-400)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+ <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3" />
+          <rect x="9" y="11" width="14" height="10" rx="2" />
+          <circle cx="12" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="title">DieselTrack</div>
+        <div class="sub">Fleet Management</div>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  
+ <nav>
+      <a href="dashboard.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'dashboard')">
+
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect width="7" height="9" x="3" y="3" rx="1" />
+            <rect width="7" height="5" x="14" y="3" rx="1" />
+            <rect width="7" height="9" x="14" y="12" rx="1" />
+            <rect width="7" height="5" x="3" y="16" rx="1" />
+          </svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+      </a>
+      <a href="liveMap.html" style="text-decoration:none">
+
+        <button class="nav-item" onclick="setNav(this,'livemap')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path
+              d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+            <path d="M15 5.764v15M9 3.236v15" />
+          </svg>
+          <span class="nav-label">Live Maps</span>
+        </button>
+      </a>
+      <a href="fleetOperation.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'history')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span class="nav-label">Fleet Operation</span>
+        </button>
+      </a>
+      <a href="operationHistory.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'history')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span class="nav-label">Operation History</span>
+        </button>
+      </a>
+      <a href="refuelingAnalytics.html" style="text-decoration:none">
+        <button class="nav-item" onclick="toggleRefueling()">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18" />
+            <path d="M3 22h12" />
+            <path d="M7 10h4" />
+          </svg>
+          <span class="nav-label">Refueling Analytics</span>
+        </button>
+      </a>
+      <a href="alerts.html" style="text-decoration:none">
+        <button class="nav-item active" onclick="setNav(this,'alerts')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <span class="nav-label">Alerts</span>
+        </button>
+      </a>
+      <a href="fuelLimitApproval.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'approval')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <path d="m9 11 3 3L22 4" />
+          </svg>
+          <span class="nav-label">Fuel Limit Approval</span>
+        </button>
+      </a>
+      <a href="reports.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'reports')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <line x1="18" x2="18" y1="20" y2="10" />
+            <line x1="12" x2="12" y1="20" y2="4" />
+            <line x1="6" x2="6" y1="20" y2="14" />
+          </svg>
+          <span class="nav-label">Reports</span>
+        </button></a>
+    </nav>
+ <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <div class="breadcrumb">
+      <span>DieselTrack</span>
+      <i data-lucide="chevron-right" style="width:14px;height:14px"></i>
+      <span class="bc-current" id="bc">Alerts Central Log</span>
+    </div>
+    <div class="tb-right">
+      <div class="status-pill"><i data-lucide="wifi" style="width:12px;height:12px;color:#10b981"></i><span>All systems operational</span></div>
+      <div class="bell-wrap"><i data-lucide="bell" style="width:18px;height:18px;color:var(--gray-500)"></i><div class="bell-num" id="tb-badge">3</div></div>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ALERTS PAGE -->
+    <div class="page active" id="pg-alerts">
+      <div class="pg">
+        <div class="pg-head">
+          <div>
+            <div class="pg-title">
+              <div class="pg-title-icon"><i data-lucide="bell" style="width:18px;height:18px;color:#dc2626"></i></div>
+              Alerts Central Log
+            </div>
+            <div class="pg-sub">Central repository for all system-triggered violations and anomalies</div>
+          </div>
+          <div class="hdr-actions">
+            <div class="date-chip"><i data-lucide="clock" style="width:14px;height:14px;color:var(--gray-400)"></i>Monday, February 23, 2026</div>
+            <button class="btn btn-outline"><i data-lucide="refresh-cw" style="width:13px;height:13px"></i>Refresh</button>
+            <button class="btn btn-primary"><i data-lucide="arrow-up-right" style="width:13px;height:13px"></i>Export Report</button>
+          </div>
+        </div>
+
+        <div class="sum-grid">
+          <div class="sum-card red" onclick="setTab('critical')">
+            <div class="card-hr">
+              <div class="card-icon ci-red"><i data-lucide="alert-circle" style="width:20px;height:20px;color:#dc2626"></i><div class="pulse-dot"></div></div>
+              <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--gray-300)"></i>
+            </div>
+            <div class="card-count" id="c-crit">3</div><div class="card-lbl cl-red">Critical</div><div class="card-sub">Immediate action required</div>
+          </div>
+          <div class="sum-card amber" onclick="setTab('warning')">
+            <div class="card-hr">
+              <div class="card-icon ci-amber"><i data-lucide="alert-triangle" style="width:20px;height:20px;color:#d97706"></i></div>
+              <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--gray-300)"></i>
+            </div>
+            <div class="card-count" id="c-warn">3</div><div class="card-lbl cl-amber">Warning</div><div class="card-sub">Attention needed</div>
+          </div>
+          <div class="sum-card slate" onclick="setTab('info')">
+            <div class="card-hr">
+              <div class="card-icon ci-slate"><i data-lucide="info" style="width:20px;height:20px;color:var(--slate-500)"></i></div>
+              <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--gray-300)"></i>
+            </div>
+            <div class="card-count" id="c-info">3</div><div class="card-lbl cl-slate">Info</div><div class="card-sub">Standard information</div>
+          </div>
+          <div class="sum-card emerald" onclick="setTab('all')">
+            <div class="card-hr">
+              <div class="card-icon ci-em"><i data-lucide="check-circle" style="width:20px;height:20px;color:#059669"></i></div>
+              <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--gray-300)"></i>
+            </div>
+            <div class="card-count" id="c-res">2</div><div class="card-lbl cl-em">Resolved Today</div><div class="card-sub">Cleared &amp; acknowledged</div>
+          </div>
+        </div>
+
+        <div class="tbl-card">
+          <div class="tabs-bar">
+            <div class="tabs-inner">
+              <button class="tab-btn active" data-tab="all">All <span class="tab-count" id="tc-all">11</span></button>
+              <button class="tab-btn" data-tab="critical">Critical 🔴 <span class="tab-count" id="tc-crit">3</span></button>
+              <button class="tab-btn" data-tab="warning">Warning 🟡 <span class="tab-count" id="tc-warn">3</span></button>
+              <button class="tab-btn" data-tab="info">Info ⚪ <span class="tab-count" id="tc-info">3</span></button>
+            </div>
+            <button class="flt-toggle" id="flt-btn">
+              <i data-lucide="sliders-horizontal" style="width:14px;height:14px"></i>Filters
+              <span class="flt-badge" id="flt-badge">0</span>
+            </button>
+          </div>
+
+          <div class="flt-panel" id="flt-panel">
+            <div class="search-wrap">
+              <i data-lucide="search" class="s-ico" style="width:14px;height:14px"></i>
+              <input type="text" id="s-in" placeholder="Search Fleet ID, Driver, or Alert ID…">
+              <button class="s-clr" id="s-clr"><i data-lucide="x" style="width:12px;height:12px"></i></button>
+            </div>
+            <div class="type-filters">
+              <span class="type-lbl">Alert Type:</span>
+              <button class="type-chip speed" data-tp="Speed"><i data-lucide="zap" style="width:11px;height:11px"></i>Speed Violation</button>
+              <button class="type-chip zone" data-tp="Zone"><i data-lucide="navigation" style="width:11px;height:11px"></i>Zone Breach</button>
+              <button class="type-chip hours" data-tp="Hours"><i data-lucide="timer" style="width:11px;height:11px"></i>Driving Hours</button>
+              <button class="type-chip fueldrop" data-tp="FuelDrop"><i data-lucide="trending-down" style="width:11px;height:11px"></i>Fuel Drop</button>
+              <button class="type-chip refueling" data-tp="Refueling"><i data-lucide="activity" style="width:11px;height:11px"></i>Refueling Anomaly</button>
+              <button class="type-chip idle" data-tp="Idle"><i data-lucide="wind" style="width:11px;height:11px"></i>Extended Idle</button>
+              <button class="clr-types" id="clr-tp"><i data-lucide="x" style="width:11px;height:11px"></i> Clear</button>
+            </div>
+          </div>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Alert ID</th><th>Timestamp &amp; Location</th><th>Fleet / Driver</th><th>Alert Type</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-footer">
+            <div class="ft-count" id="ft-count">Showing <strong>11</strong> of <strong>11</strong> alerts</div>
+            <div class="ft-live"><span class="live-dot"></span>Auto-refreshes every 30s</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page" id="pg-dashboard">
+      <div class="pg">
+        <div class="pg-head">
+          <div><div class="pg-title">Dashboard</div><div class="pg-sub">Operational monitoring &amp; fleet overview</div></div>
+          <div class="hdr-actions">
+            <div class="date-chip"><i data-lucide="clock" style="width:14px;height:14px;color:var(--gray-400)"></i>Monday, February 23, 2026</div>
+            <button class="btn btn-primary"><i data-lucide="arrow-up-right" style="width:13px;height:13px"></i>Export Report</button>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-kpi"><div class="dash-ico" style="background:var(--blue-50)"><i data-lucide="truck" style="width:20px;height:20px;color:#2563eb"></i></div><div class="dash-kpi-count">63</div><div class="dash-kpi-lbl">Total Fleets</div><div class="dash-kpi-sub">Registered trucks</div></div>
+          <div class="dash-kpi"><div class="dash-ico" style="background:var(--emerald-50)"><i data-lucide="activity" style="width:20px;height:20px;color:#059669"></i></div><div class="dash-kpi-count">41</div><div class="dash-kpi-lbl">Active Now</div><div class="dash-kpi-sub">Currently on route</div></div>
+          <div class="dash-kpi"><div class="dash-ico" style="background:var(--amber-50)"><i data-lucide="bell" style="width:20px;height:20px;color:#d97706"></i></div><div class="dash-kpi-count">8</div><div class="dash-kpi-lbl">Active Alerts</div><div class="dash-kpi-sub">Requires attention</div></div>
+          <div class="dash-kpi"><div class="dash-ico" style="background:var(--violet-50)"><i data-lucide="check-circle" style="width:20px;height:20px;color:var(--violet-600)"></i></div><div class="dash-kpi-count">5</div><div class="dash-kpi-lbl">Pending Approvals</div><div class="dash-kpi-sub">Fuel limit requests</div></div>
+        </div>
+        <div class="dash-map"><i data-lucide="map" style="width:40px;height:40px;opacity:.3"></i><div style="font-size:13px;font-weight:600">Live Fleet Map</div><div style="font-size:11px">Real-time vehicle tracking</div></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-livemap"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="map" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Live Maps</div><div class="uc-sub">Under construction</div></div></div></div>
+    <div class="page" id="pg-history"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="history" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Trip History</div><div class="uc-sub">Under construction</div></div></div></div>
+    <div class="page" id="pg-fleet"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="truck" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Fleet Data</div><div class="uc-sub">Under construction</div></div></div></div>
+    <div class="page" id="pg-driver"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="users" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Driver Data</div><div class="uc-sub">Under construction</div></div></div></div>
+    <div class="page" id="pg-logbook"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="book-open" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Logbook</div><div class="uc-sub">Under construction</div></div></div></div>
+    <div class="page" id="pg-audit"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="receipt" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Struk Audit</div><div class="uc-sub">Under construction</div></div></div></div>
+    <div class="page" id="pg-approval"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="check-circle" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Fuel Limit Approval</div><div class="uc-sub">Under construction</div></div></div></div>
+    <div class="page" id="pg-reports"><div class="uc"><div class="uc-inner"><div class="uc-icon"><i data-lucide="bar-chart-2" style="width:28px;height:28px;color:var(--gray-400)"></i></div><div class="uc-title">Reports</div><div class="uc-sub">Under construction</div></div></div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-bd">
+  <div class="modal-ov" onclick="closeModal()"></div>
+  <div class="modal">
+    <div class="modal-hd" id="m-hd">
+      <div class="modal-hd-row">
+        <div class="modal-hd-left">
+          <div class="modal-type-ico" id="m-type-ico"></div>
+          <div>
+            <div class="modal-id-row"><span class="modal-aid" id="m-aid"></span><span class="sev-badge" id="m-sev"></span></div>
+            <div class="modal-title" id="m-title"></div>
+          </div>
+        </div>
+        <button class="modal-cls" onclick="closeModal()"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+      </div>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+    <div class="modal-ft" id="m-ft"></div>
+  </div>
+</div>
+
+<script>
+const ALERTS=[
+  {id:"ALT-20260223-001",ts:"2026-02-23 06:12:08",type:"Speed",sev:"critical",fleet:"TRK-012",plate:"B 4421 XYZ",driver:"Citra Lestari",status:"unread",loc:"Tol Jakarta–Cikampek, KM 47",coords:"-6.3241, 107.1892",why:"Vehicle exceeded speed limit threshold (>80 km/h for 3 consecutive minutes)",ev:{speed:97,limit:80,duration:"3m 42s"},zone:"Zone C"},
+  {id:"ALT-20260223-002",ts:"2026-02-23 06:18:34",type:"FuelDrop",sev:"critical",fleet:"TRK-019",plate:"B 8812 KLM",driver:"Dedi Wahyu",status:"unread",loc:"Rest Area KM 57, Pantura Highway",coords:"-6.4891, 107.3021",why:"Fuel level dropped >15L within 5-minute window — possible siphoning or leakage",ev:{dropLiters:18.4,dropPercent:16,duration:"4m 07s",prevLevel:"72%",currLevel:"56%"},zone:"Zone A"},
+  {id:"ALT-20260223-003",ts:"2026-02-23 06:31:55",type:"Zone",sev:"critical",fleet:"TRK-023",plate:"B 2241 PQR",driver:"Eko Prasetyo",status:"unread",loc:"Industrial Estate, Bekasi Timur",coords:"-6.2471, 107.0812",why:"Vehicle exited pre-defined operational zone boundary without authorization",ev:{exitedZone:"Zone D",enteredZone:"Unrestricted",distanceFromBoundary:"2.3 km"},zone:"Zone D → Unrestricted"},
+  {id:"ALT-20260223-004",ts:"2026-02-23 07:04:22",type:"Fuel",sev:"warning",fleet:"TRK-023",plate:"B 2241 PQR",driver:"Eko Prasetyo",status:"unread",loc:"SPBU Pertamina KM 22, Bekasi",coords:"-6.2651, 106.9911",why:"Fuel level below critical threshold (< 15%). Immediate refueling required.",ev:{fuelPct:11,liters:12,estimatedRange:"~47 km"},zone:"Zone D"},
+  {id:"ALT-20260223-005",ts:"2026-02-23 07:22:11",type:"Idle",sev:"warning",fleet:"TRK-007",plate:"D 7731 ABC",driver:"Budi Santoso",status:"read",loc:"Gudang Transit, Cikarang Barat",coords:"-6.3312, 107.1432",why:"Vehicle idling for >30 minutes at non-designated stop point",ev:{idleDuration:"47m 12s",engineTemp:"92°C",fuelWasted:"~3.2L"},zone:"Zone B"},
+  {id:"ALT-20260223-006",ts:"2026-02-23 07:55:47",type:"Refueling",sev:"warning",fleet:"TRK-031",plate:"B 9910 MNO",driver:"Farhan Malik",status:"read",loc:"SPBU Shell Jl. Sudirman, Jakarta",coords:"-6.2087, 106.8175",why:"Refueling at non-whitelisted fuel station detected. Requires manager approval.",ev:{station:"Shell Sudirman",liters:84.5,cost:"Rp 1,267,500",approvedStations:["Pertamina Only"]},zone:"Zone A"},
+  {id:"ALT-20260223-007",ts:"2026-02-23 08:14:03",type:"Hours",sev:"warning",fleet:"TRK-001",plate:"B 1122 STU",driver:"Ahmad Fauzi",status:"read",loc:"Tol Jagorawi, KM 14",coords:"-6.3897, 106.9211",why:"Driver has been continuously on-duty for 9 hours, exceeding 8-hour regulatory limit",ev:{hoursOnDuty:"9h 14m",limit:"8h 00m",lastBreak:"06:00 (14 min)"},zone:"Zone A"},
+  {id:"ALT-20260223-008",ts:"2026-02-23 08:44:18",type:"Speed",sev:"info",fleet:"TRK-031",plate:"B 9910 MNO",driver:"Farhan Malik",status:"read",loc:"Jl. MT Haryono, Jakarta Selatan",coords:"-6.2341, 106.8521",why:"Single speed spike detected (>limit for <60 seconds). Advisory logged.",ev:{speed:83,limit:80,duration:"22s"},zone:"Zone B"},
+  {id:"ALT-20260223-009",ts:"2026-02-23 09:10:52",type:"Fuel",sev:"info",fleet:"TRK-019",plate:"B 8812 KLM",driver:"Dedi Wahyu",status:"read",loc:"SPBU Pertamina, Cibitung",coords:"-6.3741, 107.1601",why:"Standard refueling event logged. Consumption slightly above weekly average.",ev:{liters:76.2,cost:"Rp 1,143,000",avgWeekly:"68L",variance:"+12%"},zone:"Zone A"},
+  {id:"ALT-20260223-010",ts:"2026-02-23 09:45:00",type:"Zone",sev:"info",fleet:"TRK-001",plate:"B 1122 STU",driver:"Ahmad Fauzi",status:"resolved",loc:"Toll Gate Cikarang Utama",coords:"-6.3011, 107.1481",why:"Vehicle passed through monitored toll checkpoint. Logged for route compliance.",ev:{checkpoint:"Cikarang Utama",passTime:"09:45:00",tollFee:"Rp 21,000"},zone:"Zone A"},
+  {id:"ALT-20260223-011",ts:"2026-02-23 10:12:33",type:"Idle",sev:"info",fleet:"TRK-007",plate:"D 7731 ABC",driver:"Budi Santoso",status:"resolved",loc:"Customer Delivery Point, Pulogadung",coords:"-6.1921, 106.9011",why:"Short idle event at approved delivery location. Within acceptable threshold.",ev:{idleDuration:"12m 05s",location:"Approved Delivery Zone"},zone:"Zone B"},
+];
+
+const TC={Speed:{ico:"zap",cls:"speed",lbl:"Speed Violation"},FuelDrop:{ico:"trending-down",cls:"fueldrop",lbl:"Fuel Drop"},Zone:{ico:"navigation",cls:"zone",lbl:"Zone Breach"},Fuel:{ico:"fuel",cls:"fuel",lbl:"Low Fuel"},Idle:{ico:"wind",cls:"idle",lbl:"Extended Idle"},Refueling:{ico:"activity",cls:"refueling",lbl:"Refueling Anomaly"},Hours:{ico:"timer",cls:"hours",lbl:"Driving Hours"}};
+const SI={critical:"alert-circle",warning:"alert-triangle",info:"info"};
+const SL={critical:"Critical",warning:"Warning",info:"Info"};
+const PL={dashboard:"Dashboard",alerts:"Alerts Central Log",livemap:"Live Maps",history:"Trip History",fleet:"Fleet Data",driver:"Driver Data",logbook:"Logbook",audit:"Struk Audit",approval:"Fuel Limit Approval",reports:"Reports"};
+
+let data=ALERTS.map(a=>({...a}));
+let activeTab="all",sq="",selTypes=[];
+
+function ico(n,s=14,c="currentColor"){return`<i data-lucide="${n}" style="width:${s}px;height:${s}px;color:${c};display:inline-block;vertical-align:middle"></i>`}
+
+// NAV
+function nav(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const tp=document.getElementById('pg-'+pg);
+  if(tp)tp.classList.add('active');
+  const nb=document.querySelector(`.nav-item[data-pg="${pg}"]`);
+  if(nb){nb.classList.add('active');const bj=nb.querySelector('.nav-badge');if(bj)bj.style.background='rgba(255,255,255,.2)',bj.style.color='#fff'}
+  document.getElementById('bc').textContent=PL[pg]||pg;
+}
+document.querySelectorAll('.nav-item[data-pg]').forEach(b=>{
+  b.addEventListener('click',()=>{if(b.dataset.pg!=='none')nav(b.dataset.pg)});
+});
+document.getElementById('ref-toggle').addEventListener('click',()=>{
+  const c=document.getElementById('ref-children'),ch=document.getElementById('ref-chevron');
+  c.classList.toggle('open');
+  ch.setAttribute('data-lucide',c.classList.contains('open')?'chevron-down':'chevron-right');
+  lucide.createIcons();
+});
+
+// SIDEBAR COLLAPSE
+let collapsed=false;
+document.getElementById('sb-toggle').addEventListener('click',()=>{
+  collapsed=!collapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed',collapsed);
+  ['sb-brand','sb-role','user-info'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=collapsed?'none':''});
+  document.querySelectorAll('.nav-label,.nav-badge,.nav-item [data-lucide="chevron-right"],[data-lucide="chevron-down"]').forEach(el=>el.style.display=collapsed?'none':'');
+});
+
+// TABS
+function setTab(t){
+  activeTab=t;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  render();
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+
+// FILTERS
+document.getElementById('flt-btn').addEventListener('click',()=>{
+  document.getElementById('flt-panel').classList.toggle('open');
+  document.getElementById('flt-btn').classList.toggle('on');
+});
+const sIn=document.getElementById('s-in'),sClr=document.getElementById('s-clr');
+sIn.addEventListener('input',()=>{sq=sIn.value;sClr.style.display=sq?'flex':'none';render()});
+sClr.addEventListener('click',()=>{sIn.value='';sq='';sClr.style.display='none';render()});
+document.querySelectorAll('.type-chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    const t=c.dataset.tp;
+    selTypes.includes(t)?selTypes=selTypes.filter(x=>x!==t):selTypes.push(t);
+    c.classList.toggle('on',selTypes.includes(t));
+    document.getElementById('clr-tp').style.display=selTypes.length?'inline-flex':'none';
+    updBadge();render();
+  });
+});
+document.getElementById('clr-tp').addEventListener('click',()=>{
+  selTypes=[];document.querySelectorAll('.type-chip').forEach(c=>c.classList.remove('on'));
+  document.getElementById('clr-tp').style.display='none';updBadge();render();
+});
+function updBadge(){const b=document.getElementById('flt-badge');b.textContent=selTypes.length;b.style.display=selTypes.length?'flex':'none'}
+
+// SUMMARY
+function updSummary(){
+  const c={critical:0,warning:0,info:0,resolved:0};
+  data.forEach(a=>{a.status==='resolved'?c.resolved++:c[a.sev]++});
+  document.getElementById('c-crit').textContent=c.critical;
+  document.getElementById('c-warn').textContent=c.warning;
+  document.getElementById('c-info').textContent=c.info;
+  document.getElementById('c-res').textContent=c.resolved;
+  document.getElementById('tc-all').textContent=data.length;
+  document.getElementById('tc-crit').textContent=data.filter(a=>a.sev==='critical').length;
+  document.getElementById('tc-warn').textContent=data.filter(a=>a.sev==='warning').length;
+  document.getElementById('tc-info').textContent=data.filter(a=>a.sev==='info').length;
+  const u=data.filter(a=>a.status==='unread').length;
+  document.getElementById('tb-badge').textContent=u;
+  document.getElementById('nav-badge').textContent=u;
+}
+
+// EVIDENCE
+function evPairs(type,ev){
+  if(type==='Speed')return[['Detected Speed',ev.speed+' km/h'],['Speed Limit',ev.limit+' km/h'],['Overage','+'+(ev.speed-ev.limit)+' km/h'],['Duration',ev.duration]];
+  if(type==='FuelDrop')return[['Fuel Dropped',ev.dropLiters+'L ('+ev.dropPercent+'%)'],['Before',ev.prevLevel],['After',ev.currLevel],['Window',ev.duration]];
+  if(type==='Zone')return[['Exited Zone',ev.exitedZone],['Now In',ev.enteredZone],['Dist. from Boundary',ev.distanceFromBoundary]];
+  if(type==='Fuel')return[['Current Level',ev.fuelPct+'%'],['Remaining',ev.liters+'L'],['Est. Range',ev.estimatedRange]];
+  if(type==='Idle')return[['Idle Duration',ev.idleDuration],['Engine Temp',ev.engineTemp],['Fuel Wasted',ev.fuelWasted]];
+  if(type==='Refueling')return[['Station',ev.station],['Volume',ev.liters+'L'],['Cost',ev.cost],['Approved',ev.approvedStations.join(', ')]];
+  if(type==='Hours')return[['Hours on Duty',ev.hoursOnDuty],['Limit',ev.limit],['Last Break',ev.lastBreak]];
+  return[];
+}
+
+// RENDER TABLE
+function render(){
+  const filtered=data.filter(a=>{
+    if(activeTab!=='all'&&a.sev!==activeTab)return false;
+    if(sq){const q=sq.toLowerCase();if(!a.fleet.toLowerCase().includes(q)&&!a.driver.toLowerCase().includes(q)&&!a.id.toLowerCase().includes(q))return false}
+    if(selTypes.length>0&&!selTypes.includes(a.type))return false;
+    return true;
+  });
+  const tb=document.getElementById('tbody');
+  if(!filtered.length){
+    tb.innerHTML=`<tr><td colspan="7"><div class="empty-state">${ico('filter',32,'var(--gray-300)')}<p style="font-size:13px;margin-top:10px">No alerts match your current filters.</p></div></td></tr>`;
+    lucide.createIcons();return;
+  }
+  tb.innerHTML=filtered.map(a=>{
+    const t=TC[a.type];const isu=a.status==='unread';
+    return`<tr class="${isu?'unread':''}" data-id="${a.id}">
+      <td><div class="aid-cell">${isu?'<span class="u-dot"></span>':''}<span class="aid">${a.id}</span></div></td>
+      <td><div class="ts-main">${a.ts}</div><div class="ts-loc">${ico('map-pin',10,'var(--gray-400)')}<span>${a.loc}</span></div></td>
+      <td><div class="fleet-cell"><div class="fleet-ico">${ico('truck',13,'var(--slate-500)')}</div><div><div class="fleet-id">${a.fleet}</div><div class="fleet-drv">${a.driver}</div></div></div></td>
+      <td><span class="type-badge ${t.cls}">${ico(t.ico,12,'currentColor')} ${t.lbl}</span></td>
+      <td><span class="sev-badge ${a.sev}">${ico(SI[a.sev],11,'white')} ${SL[a.sev]}</span></td>
+      <td><span class="st-pill ${a.status}"><span class="st-dot ${a.status}"></span>${a.status}</span></td>
+      <td><button class="det-btn" data-id="${a.id}">Detail ${ico('arrow-right',11,'white')}</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('ft-count').innerHTML=`Showing <strong>${filtered.length}</strong> of <strong>${data.length}</strong> alerts`;
+  lucide.createIcons();
+  document.querySelectorAll('.det-btn').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.id)));
+}
+
+// MODAL
+function openModal(id){
+  const a=data.find(x=>x.id===id);if(!a)return;
+  const t=TC[a.type];
+  document.getElementById('m-hd').className='modal-hd '+a.sev;
+  document.getElementById('m-aid').textContent=a.id;
+  document.getElementById('m-sev').className='sev-badge '+a.sev;
+  document.getElementById('m-sev').innerHTML=ico(SI[a.sev],10,'white')+' '+SL[a.sev];
+  document.getElementById('m-title').textContent=t.lbl;
+  const mti=document.getElementById('m-type-ico');
+  mti.className='modal-type-ico '+t.cls;
+  mti.innerHTML=ico(t.ico,20,'currentColor');
+  const sc=a.status==='resolved'?'em':a.status==='unread'?'red':'amb';
+  const pairs=evPairs(a.type,a.ev);
+  document.getElementById('m-body').innerHTML=`
+    <div>
+      <div class="sec-title">${ico('shield',12)} Incident Data</div>
+      <div class="i-grid">
+        <div class="i-box sp2"><div class="i-lbl">${ico('clock',10)} Timestamp</div><div class="i-val mono">${a.ts}</div></div>
+        <div class="i-box"><div class="i-lbl">Status</div><div class="i-val ${sc}" style="text-transform:capitalize">${a.status}</div></div>
+        <div class="i-box amb sp2"><div class="i-lbl amb">${ico('alert-triangle',10)} Triggered By</div><div style="font-size:12px;color:var(--gray-700);line-height:1.6">${a.why}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-title">${ico('truck',12)} Vehicle &amp; Driver</div>
+      <div class="i-grid c3">
+        <div class="i-box"><div class="i-lbl">${ico('truck',10)} Fleet ID</div><div class="i-val">${a.fleet}</div></div>
+        <div class="i-box"><div class="i-lbl">${ico('shield',10)} Plate</div><div class="i-val">${a.plate}</div></div>
+        <div class="i-box"><div class="i-lbl">${ico('user',10)} Driver</div><div class="i-val">${a.driver}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-title">${ico('bar-chart-2',12)} Specific Evidence</div>
+      <div class="ev-grid">${pairs.map(([k,v])=>`<div class="i-box"><div class="i-lbl">${k}</div><div class="i-val">${v}</div></div>`).join('')}</div>
+    </div>
+    <div>
+      <div class="sec-title">${ico('map-pin',12)} Location</div>
+      <div class="loc-box">
+        <div class="loc-ico">${ico('map-pin',16,'#60a5fa')}</div>
+        <div><div class="loc-name">${a.loc}</div><div class="loc-coords">${a.coords}</div></div>
+        <div class="loc-zone">${a.zone}</div>
+      </div>
+    </div>`;
+  document.getElementById('m-ft').innerHTML=`
+    <button class="btn-bl">${ico('map',14,'white')} View on Live Map</button>
+    ${a.status!=='resolved'?`<button class="btn-em" onclick="resolve('${a.id}')">${ico('check-circle',14,'white')} Mark as Resolved</button>`:''}
+    <button class="btn-nt" onclick="closeModal()">Close</button>`;
+  document.getElementById('modal-bd').classList.add('open');
+  lucide.createIcons();
+}
+function closeModal(){document.getElementById('modal-bd').classList.remove('open')}
+function resolve(id){const a=data.find(x=>x.id===id);if(a)a.status='resolved';closeModal();updSummary();render()}
+
+// INIT
+lucide.createIcons();
+updSummary();
+render();
+</script>
+</body>
+</html>

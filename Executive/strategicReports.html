@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategic Reports — Executive</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f6fa; --white: #fff; --border: #e4e7f0; --border2: #d1d5e8;
+  --text: #1a1f36; --text2: #52607a; --text3: #8b93b5;
+  --accent: #4361ee; --accent-light: #eef1fd; --accent-hover: #3451d1;
+  --green: #0ea569; --green-light: #d1fae5;
+  --red: #ef4444; --red-light: #fee2e2;
+  --orange: #f59e0b; --orange-light: #fef3c7;
+  --purple: #8b5cf6; --purple-light: #ede9fe;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,.18);
+  --radius: 10px; --radius-sm: 6px; --sidebar: 240px;
+}
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 13.5px; }
+
+/* SIDEBAR */
+.sidebar { width: var(--sidebar); min-height: 100vh; background: var(--white); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200; border-right: 1px solid var(--border); }
+.sidebar-logo { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+.logo-nexa { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -.5px; display: flex; align-items: center; gap: 2px; }
+.logo-dot { color: #f97316; }
+.logo-product { font-size: 12px; color: var(--text2); font-weight: 500; margin-top: 1px; }
+.sidebar-nav { flex: 1; padding: 10px 12px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); color: var(--text2); cursor: pointer; transition: all .15s; margin-bottom: 2px; font-size: 13.5px; font-weight: 500; text-decoration: none; }
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--red); color: #fff; padding: 1px 6px; border-radius: 20px; }
+.sidebar-logout { padding: 12px; border-top: 1px solid var(--border); }
+.btn-logout { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: none; color: var(--text3); font-size: 13px; font-weight: 500; border: none; cursor: pointer; font-family: inherit; width: 100%; transition: all .15s; }
+.btn-logout:hover { background: var(--red-light); color: var(--red); }
+.btn-logout svg { width: 14px; height: 14px; }
+
+/* MAIN */
+.main { margin-left: var(--sidebar); flex: 1; display: flex; flex-direction: column; }
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 28px; height: 58px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+.breadcrumb { font-size: 13px; color: var(--text); font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-icon { width: 34px; height: 34px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); border: 1px solid var(--border); }
+.topbar-icon svg { width: 16px; height: 16px; }
+.content { padding: 28px; flex: 1; }
+
+/* PAGE HEADER */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.page-title { font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+.page-desc  { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.auto-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text3); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; }
+.auto-badge svg { width: 13px; height: 13px; }
+
+/* HERO CARD */
+.hero-card {
+  background: linear-gradient(135deg, #3451d1 0%, #4361ee 50%, #6c8ef5 100%);
+  border-radius: var(--radius); padding: 28px; margin-bottom: 20px;
+  display: grid; grid-template-columns: 1fr 280px; gap: 24px; position: relative; overflow: hidden;
+}
+.hero-card::after {
+  content:''; position:absolute; bottom:-40px; right:260px;
+  width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.06);
+}
+.hero-left {}
+.hero-eyebrow { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.hero-eyebrow::before { content:''; width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.6); }
+.hero-title { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -.5px; line-height: 1.2; margin-bottom: 6px; }
+.hero-sub   { font-size: 13px; color: rgba(255,255,255,.75); margin-bottom: 18px; }
+.hero-meta  { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.hero-meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: rgba(255,255,255,.75); }
+.hero-meta-item svg { width: 13px; height: 13px; }
+
+.hero-actions { display: flex; align-items: center; gap: 10px; }
+.btn-download-full {
+  display: flex; align-items: center; gap: 7px; padding: 10px 18px;
+  background: rgba(255,255,255,.95); color: var(--accent); border: none;
+  border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+}
+.btn-download-full:hover { background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.btn-download-full svg { width: 15px; height: 15px; }
+.btn-preview {
+  display: flex; align-items: center; gap: 7px; padding: 10px 16px;
+  background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3);
+  border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.btn-preview:hover { background: rgba(255,255,255,.25); }
+.btn-preview svg { width: 15px; height: 15px; }
+
+/* Hero right — selectable sections */
+.hero-right { background: rgba(255,255,255,.12); border-radius: 8px; padding: 16px; backdrop-filter: blur(4px); }
+.hero-right-title { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px; }
+.section-list { display: flex; flex-direction: column; gap: 6px; }
+.section-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  background: rgba(255,255,255,.08); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all .15s; border: 1px solid transparent;
+}
+.section-item:hover { background: rgba(255,255,255,.15); }
+.section-item.checked { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); }
+.section-checkbox {
+  width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid rgba(255,255,255,.5);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s;
+}
+.section-item.checked .section-checkbox { background: #fff; border-color: #fff; }
+.section-checkbox svg { width: 10px; height: 10px; color: var(--accent); display: none; }
+.section-item.checked .section-checkbox svg { display: block; }
+.section-name { font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,.9); flex: 1; }
+.btn-dl-selected {
+  width: 100%; margin-top: 12px; padding: 9px; background: #fff; color: var(--accent);
+  border: none; border-radius: var(--radius-sm); font-family: 'Inter', sans-serif;
+  font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-dl-selected:hover { box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.btn-dl-selected svg { width: 14px; height: 14px; }
+.dl-count { background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px; }
+
+/* SEARCH & FILTER BAR */
+.filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.search-wrap { position: relative; flex: 1; max-width: 320px; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text3); }
+.search-input { width: 100%; padding: 9px 12px 9px 32px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text); background: var(--white); outline: none; }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+.q-filters { display: flex; gap: 4px; }
+.q-btn { padding: 8px 14px; font-size: 12px; font-weight: 500; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--white); color: var(--text2); cursor: pointer; font-family: inherit; transition: all .15s; }
+.q-btn:hover, .q-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.filter-label { font-size: 12px; color: var(--text3); font-weight: 500; }
+
+/* REPORT HISTORY */
+.history-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.history-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.history-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.history-meta  { font-size: 12px; color: var(--text3); }
+
+.report-list { padding: 8px 0; }
+.report-item {
+  display: flex; align-items: center; gap: 14px; padding: 14px 22px;
+  border-bottom: 1px solid var(--border); transition: background .12s; cursor: pointer;
+  position: relative;
+}
+.report-item:last-child { border-bottom: none; }
+.report-item:hover { background: #f9fafc; }
+.report-item:hover .report-actions { opacity: 1; }
+
+.report-icon { width: 38px; height: 38px; background: var(--accent-light); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.report-icon svg { width: 18px; height: 18px; color: var(--accent); }
+
+/* thumbnail on hover */
+.report-thumb {
+  position: absolute; left: 70px; bottom: calc(100% + 8px);
+  width: 180px; background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); padding: 10px;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  transform: translateY(6px); z-index: 50;
+}
+.report-item:hover .report-thumb { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.thumb-preview { width: 100%; height: 100px; background: linear-gradient(135deg, #f0f4ff, #e8ecfa); border-radius: 4px; margin-bottom: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--border); }
+.thumb-preview svg { width: 24px; height: 24px; color: var(--accent); opacity: .6; }
+.thumb-preview-lines { display: flex; flex-direction: column; gap: 3px; width: 60%; }
+.thumb-line { height: 4px; background: var(--border2); border-radius: 2px; }
+.thumb-line.short { width: 60%; }
+.thumb-info { font-size: 10.5px; color: var(--text3); text-align: center; }
+.thumb-arrow { position: absolute; bottom: -5px; left: 24px; width: 10px; height: 10px; background: var(--white); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: rotate(45deg); }
+
+.report-info { flex: 1; min-width: 0; }
+.report-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.report-sub  { display: flex; align-items: center; gap: 12px; margin-top: 3px; font-size: 11.5px; color: var(--text3); }
+.report-sub-item { display: flex; align-items: center; gap: 4px; }
+.report-sub-item svg { width: 12px; height: 12px; }
+.pdf-badge { font-size: 10px; font-weight: 700; background: var(--red-light); color: var(--red); padding: 1px 6px; border-radius: 4px; }
+.q-badge { font-size: 10px; font-weight: 700; background: var(--accent-light); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+
+.report-actions { display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity .15s; }
+.btn-view { padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-light); border: none; border-radius: var(--radius-sm); cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; }
+.btn-view svg { width: 12px; height: 12px; }
+.btn-dl-sm { padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text2); background: var(--bg); border: 1px solid var(--border2); border-radius: var(--radius-sm); cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; }
+.btn-dl-sm svg { width: 12px; height: 12px; }
+
+.history-footer { padding: 12px 22px; background: #f8f9fc; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3); text-align: center; }
+
+/* PDF MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+  backdrop-filter: blur(3px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.pdf-modal {
+  background: var(--white); border-radius: var(--radius); width: 820px; max-width: 95vw;
+  max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+  transform: scale(.96); transition: transform .2s;
+}
+.modal-overlay.open .pdf-modal { transform: scale(1); }
+.pdf-modal-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.pdf-modal-title { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; }
+.pdf-modal-sub   { font-size: 11.5px; color: var(--text3); }
+.modal-close { width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text3); }
+.modal-close:hover { background: var(--red-light); color: var(--red); border-color: var(--red-light); }
+.modal-close svg { width: 14px; height: 14px; }
+
+/* Section selector inside modal */
+.pdf-modal-sections {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.section-chip {
+  display: flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border: 1.5px solid var(--border2); border-radius: 20px; cursor: pointer;
+  font-size: 12px; font-weight: 500; color: var(--text2); transition: all .15s;
+}
+.section-chip:hover { border-color: var(--accent); color: var(--accent); }
+.section-chip.on { border-color: var(--accent); background: var(--accent-light); color: var(--accent); font-weight: 600; }
+.section-chip svg { width: 12px; height: 12px; }
+.modal-dl-btn {
+  margin-left: auto; display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px; background: var(--accent); color: #fff; border: none;
+  border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.modal-dl-btn:hover { background: var(--accent-hover); }
+.modal-dl-btn svg { width: 14px; height: 14px; }
+
+.pdf-viewer {
+  flex: 1; overflow-y: auto; padding: 24px; background: #6b7280;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.pdf-page {
+  background: var(--white); width: 100%; max-width: 560px; min-height: 360px;
+  border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.2); padding: 32px;
+}
+.pdf-page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--accent); }
+.pdf-page-logo { font-size: 14px; font-weight: 800; color: var(--accent); }
+.pdf-page-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.pdf-page-sub   { font-size: 11px; color: var(--text3); margin-bottom: 20px; }
+.pdf-section-title { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 10px; margin-top: 18px; }
+.pdf-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pdf-bar-label { font-size: 11px; color: var(--text2); width: 60px; flex-shrink: 0; }
+.pdf-bar-track { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.pdf-bar-fill  { height: 100%; border-radius: 4px; background: var(--accent); }
+.pdf-bar-val   { font-size: 11px; font-weight: 600; color: var(--text); width: 40px; text-align: right; }
+.pdf-stat-row  { display: flex; gap: 10px; margin-bottom: 14px; }
+.pdf-stat { flex: 1; background: var(--bg); border-radius: 4px; padding: 10px; }
+.pdf-stat-label { font-size: 9px; color: var(--text3); font-weight: 500; text-transform: uppercase; }
+.pdf-stat-val   { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 2px; }
+.pdf-page-footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 9px; color: var(--text3); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <div class="logo-nexa">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-right:4px">
+          <rect width="24" height="24" rx="6" fill="#4361ee"/>
+          <path d="M6 17L10 7l4 7 2-3 2 3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        nexa<span class="logo-dot">.</span>
+      </div>
+      <div class="logo-product">Diesel Track</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="dashboard.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item active" href="strategicReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+      Strategic Reports
+    </a>
+    <a class="nav-item" href="refuelingReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Refueling Reports
+    </a>
+    <a class="nav-item" href="fleetReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      Fleet Reports
+    </a>
+  </nav>
+  <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="breadcrumb">Strategic Reports</div>
+    <div class="topbar-right">
+      <div class="topbar-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--border)">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">JD</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text)">John Doe</div>
+          <div style="font-size:11px;color:var(--text3)">Executive</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Strategic Reports</div>
+        <div class="page-desc">Laporan eksekutif bulanan — pilih bagian yang ingin diunduh</div>
+      </div>
+      <div class="auto-badge">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Auto-generated: 1st of each month
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero-card">
+      <div class="hero-left">
+        <div class="hero-eyebrow">Latest Report</div>
+        <div class="hero-title">February 2026 Executive Report</div>
+        <div class="hero-sub">Monthly Executive Summary Report</div>
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Auto-generated
+          </div>
+          <div class="hero-meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Generated: Mar 01, 2026 00:00
+          </div>
+          <div class="hero-meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            24 Pages
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-download-full" onclick="downloadFull()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download Full Report
+          </button>
+          <button class="btn-preview" onclick="openPdfModal('February 2026 Executive Report','Q1 2026')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Preview PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-right-title">Pilih Bagian untuk Diunduh</div>
+        <div class="section-list" id="heroSections">
+          <div class="section-item checked" onclick="toggleSection(this)">
+            <div class="section-checkbox"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+            <span class="section-name">Fuel Consumption Summary</span>
+          </div>
+          <div class="section-item checked" onclick="toggleSection(this)">
+            <div class="section-checkbox"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+            <span class="section-name">Top Performing Armada</span>
+          </div>
+          <div class="section-item checked" onclick="toggleSection(this)">
+            <div class="section-checkbox"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+            <span class="section-name">Critical Alerts & Incidents</span>
+          </div>
+          <div class="section-item" onclick="toggleSection(this)">
+            <div class="section-checkbox"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+            <span class="section-name">Efficiency Metrics</span>
+          </div>
+        </div>
+        <button class="btn-dl-selected" onclick="downloadSelected()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download Pilihan
+          <span class="dl-count" id="dlCount">3</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH & FILTER -->
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input class="search-input" type="text" placeholder="Cari laporan..." oninput="filterReports(this.value)" />
+      </div>
+      <span class="filter-label">Filter:</span>
+      <div class="q-filters">
+        <button class="q-btn active" onclick="setQ(this,'all')">Semua</button>
+        <button class="q-btn" onclick="setQ(this,'Q1')">Q1</button>
+        <button class="q-btn" onclick="setQ(this,'Q2')">Q2</button>
+        <button class="q-btn" onclick="setQ(this,'Q3')">Q3</button>
+        <button class="q-btn" onclick="setQ(this,'Q4')">Q4</button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history-card">
+      <div class="history-header">
+        <div class="history-title">Report History</div>
+        <div class="history-meta">Hover untuk preview · Klik untuk buka PDF viewer</div>
+      </div>
+      <div class="report-list" id="reportList">
+
+        <div class="report-item" data-q="Q1" data-name="January 2026 Executive Report" onclick="openPdfModal('January 2026 Executive Report','Q1 2026')">
+          <div class="report-thumb">
+            <div class="thumb-preview">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="thumb-preview-lines"><div class="thumb-line"></div><div class="thumb-line short"></div><div class="thumb-line"></div></div>
+            </div>
+            <div class="thumb-info">January 2026 · 22 hal · 2.5 MB</div>
+            <div class="thumb-arrow"></div>
+          </div>
+          <div class="report-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div class="report-info">
+            <div class="report-name">January 2026 Executive Report</div>
+            <div class="report-sub">
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Generated: Feb 01, 2026</div>
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z"/></svg>2.5 MB</div>
+              <span class="pdf-badge">PDF</span>
+              <span class="q-badge">Q1</span>
+            </div>
+          </div>
+          <div class="report-actions" onclick="event.stopPropagation()">
+            <button class="btn-view" onclick="openPdfModal('January 2026 Executive Report','Q1 2026')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Preview
+            </button>
+            <button class="btn-dl-sm">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download
+            </button>
+          </div>
+        </div>
+
+        <div class="report-item" data-q="Q4" data-name="December 2025 Executive Report" onclick="openPdfModal('December 2025 Executive Report','Q4 2025')">
+          <div class="report-thumb">
+            <div class="thumb-preview">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="thumb-preview-lines"><div class="thumb-line"></div><div class="thumb-line short"></div><div class="thumb-line"></div></div>
+            </div>
+            <div class="thumb-info">December 2025 · 26 hal · 2.8 MB</div>
+            <div class="thumb-arrow"></div>
+          </div>
+          <div class="report-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div class="report-info">
+            <div class="report-name">December 2025 Executive Report</div>
+            <div class="report-sub">
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Generated: Jan 01, 2026</div>
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z"/></svg>2.8 MB</div>
+              <span class="pdf-badge">PDF</span>
+              <span class="q-badge">Q4</span>
+            </div>
+          </div>
+          <div class="report-actions" onclick="event.stopPropagation()">
+            <button class="btn-view" onclick="openPdfModal('December 2025 Executive Report','Q4 2025')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Preview
+            </button>
+            <button class="btn-dl-sm">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download
+            </button>
+          </div>
+        </div>
+
+        <div class="report-item" data-q="Q4" data-name="November 2025 Executive Report" onclick="openPdfModal('November 2025 Executive Report','Q4 2025')">
+          <div class="report-thumb">
+            <div class="thumb-preview">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="thumb-preview-lines"><div class="thumb-line"></div><div class="thumb-line short"></div><div class="thumb-line"></div></div>
+            </div>
+            <div class="thumb-info">November 2025 · 23 hal · 2.6 MB</div>
+            <div class="thumb-arrow"></div>
+          </div>
+          <div class="report-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div class="report-info">
+            <div class="report-name">November 2025 Executive Report</div>
+            <div class="report-sub">
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Generated: Dec 01, 2025</div>
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z"/></svg>2.6 MB</div>
+              <span class="pdf-badge">PDF</span>
+              <span class="q-badge">Q4</span>
+            </div>
+          </div>
+          <div class="report-actions" onclick="event.stopPropagation()">
+            <button class="btn-view" onclick="openPdfModal('November 2025 Executive Report','Q4 2025')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Preview
+            </button>
+            <button class="btn-dl-sm">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download
+            </button>
+          </div>
+        </div>
+
+        <div class="report-item" data-q="Q3" data-name="September 2025 Executive Report" onclick="openPdfModal('September 2025 Executive Report','Q3 2025')">
+          <div class="report-thumb">
+            <div class="thumb-preview">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="thumb-preview-lines"><div class="thumb-line"></div><div class="thumb-line short"></div><div class="thumb-line"></div></div>
+            </div>
+            <div class="thumb-info">September 2025 · 21 hal · 2.3 MB</div>
+            <div class="thumb-arrow"></div>
+          </div>
+          <div class="report-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div class="report-info">
+            <div class="report-name">September 2025 Executive Report</div>
+            <div class="report-sub">
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Generated: Oct 01, 2025</div>
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z"/></svg>2.3 MB</div>
+              <span class="pdf-badge">PDF</span>
+              <span class="q-badge">Q3</span>
+            </div>
+          </div>
+          <div class="report-actions" onclick="event.stopPropagation()">
+            <button class="btn-view" onclick="openPdfModal('September 2025 Executive Report','Q3 2025')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Preview
+            </button>
+            <button class="btn-dl-sm">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download
+            </button>
+          </div>
+        </div>
+
+        <div class="report-item" data-q="Q2" data-name="June 2025 Executive Report" onclick="openPdfModal('June 2025 Executive Report','Q2 2025')">
+          <div class="report-thumb">
+            <div class="thumb-preview">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="thumb-preview-lines"><div class="thumb-line"></div><div class="thumb-line short"></div><div class="thumb-line"></div></div>
+            </div>
+            <div class="thumb-info">June 2025 · 22 hal · 2.4 MB</div>
+            <div class="thumb-arrow"></div>
+          </div>
+          <div class="report-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div class="report-info">
+            <div class="report-name">June 2025 Executive Report</div>
+            <div class="report-sub">
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Generated: Jul 01, 2025</div>
+              <div class="report-sub-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z"/></svg>2.4 MB</div>
+              <span class="pdf-badge">PDF</span>
+              <span class="q-badge">Q2</span>
+            </div>
+          </div>
+          <div class="report-actions" onclick="event.stopPropagation()">
+            <button class="btn-view" onclick="openPdfModal('June 2025 Executive Report','Q2 2025')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Preview
+            </button>
+            <button class="btn-dl-sm">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download
+            </button>
+          </div>
+        </div>
+
+      </div>
+      <div class="history-footer">Showing last 5 months · Reports older than 12 months are archived automatically</div>
+    </div>
+  </div>
+</div>
+
+<!-- PDF MODAL -->
+<div class="modal-overlay" id="pdfModal" onclick="closeModal(event)">
+  <div class="pdf-modal">
+    <div class="pdf-modal-header">
+      <div>
+        <div class="pdf-modal-title" id="modalTitle">Report Title</div>
+        <div class="pdf-modal-sub" id="modalSub">Generated: —</div>
+      </div>
+      <button class="modal-close" onclick="closePdfModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Section selector in modal -->
+    <div class="pdf-modal-sections">
+      <span style="font-size:12px;color:var(--text3);font-weight:500;margin-right:4px">Bagian:</span>
+      <div class="section-chip on" onclick="toggleChip(this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Fuel Consumption
+      </div>
+      <div class="section-chip on" onclick="toggleChip(this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Top Armada
+      </div>
+      <div class="section-chip on" onclick="toggleChip(this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Critical Alerts
+      </div>
+      <div class="section-chip" onclick="toggleChip(this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Efficiency Metrics
+      </div>
+      <button class="modal-dl-btn" style="margin-left:auto">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download Pilihan
+      </button>
+    </div>
+
+    <!-- PDF Pages preview -->
+    <div class="pdf-viewer">
+      <div class="pdf-page">
+        <div class="pdf-page-header">
+          <div class="pdf-page-logo">nexa. Diesel Track</div>
+          <div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">CONFIDENTIAL</div>
+        </div>
+        <div class="pdf-page-title" id="pdfPageTitle">Executive Report</div>
+        <div class="pdf-page-sub" id="pdfPageSub">Monthly Summary · Auto-generated</div>
+
+        <div class="pdf-stat-row">
+          <div class="pdf-stat"><div class="pdf-stat-label">Total Fuel</div><div class="pdf-stat-val">12.500L</div></div>
+          <div class="pdf-stat"><div class="pdf-stat-label">Efficiency</div><div class="pdf-stat-val">2.5 L/t</div></div>
+          <div class="pdf-stat"><div class="pdf-stat-label">Alerts</div><div class="pdf-stat-val" style="color:var(--red)">3</div></div>
+        </div>
+
+        <div class="pdf-section-title">Fuel Consumption Summary</div>
+        <div class="pdf-bar-row"><span class="pdf-bar-label">Week 1</span><div class="pdf-bar-track"><div class="pdf-bar-fill" style="width:72%"></div></div><span class="pdf-bar-val">3.100L</span></div>
+        <div class="pdf-bar-row"><span class="pdf-bar-label">Week 2</span><div class="pdf-bar-track"><div class="pdf-bar-fill" style="width:85%"></div></div><span class="pdf-bar-val">3.600L</span></div>
+        <div class="pdf-bar-row"><span class="pdf-bar-label">Week 3</span><div class="pdf-bar-track"><div class="pdf-bar-fill" style="width:65%"></div></div><span class="pdf-bar-val">2.800L</span></div>
+        <div class="pdf-bar-row"><span class="pdf-bar-label">Week 4</span><div class="pdf-bar-track"><div class="pdf-bar-fill" style="width:70%"></div></div><span class="pdf-bar-val">3.000L</span></div>
+
+        <div class="pdf-section-title">Top Performing Armada</div>
+        <div class="pdf-bar-row"><span class="pdf-bar-label">T-003</span><div class="pdf-bar-track"><div class="pdf-bar-fill" style="width:92%;background:var(--green)"></div></div><span class="pdf-bar-val">2.1 L/t</span></div>
+        <div class="pdf-bar-row"><span class="pdf-bar-label">T-008</span><div class="pdf-bar-track"><div class="pdf-bar-fill" style="width:88%;background:var(--green)"></div></div><span class="pdf-bar-val">2.2 L/t</span></div>
+        <div class="pdf-bar-row"><span class="pdf-bar-label">T-015</span><div class="pdf-bar-track"><div class="pdf-bar-fill" style="width:80%;background:var(--orange)"></div></div><span class="pdf-bar-val">2.4 L/t</span></div>
+
+        <div class="pdf-page-footer">
+          <span>nexa. Diesel Track — Executive Report</span>
+          <span>Page 1 of 24</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Section toggle hero
+function toggleSection(el) {
+  el.classList.toggle('checked');
+  updateDlCount();
+}
+function updateDlCount() {
+  const count = document.querySelectorAll('#heroSections .section-item.checked').length;
+  document.getElementById('dlCount').textContent = count;
+}
+
+// Modal chips
+function toggleChip(el) {
+  el.classList.toggle('on');
+  const svg = el.querySelector('svg');
+  if (!svg) return;
+}
+
+// PDF Modal
+function openPdfModal(title, period) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent = 'Period: ' + period + ' · Auto-generated';
+  document.getElementById('pdfPageTitle').textContent = title;
+  document.getElementById('pdfPageSub').textContent = 'Monthly Summary · ' + period;
+  document.getElementById('pdfModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closePdfModal() {
+  document.getElementById('pdfModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('pdfModal')) closePdfModal();
+}
+
+// Quarter filter
+let activeQ = 'all';
+function setQ(btn, q) {
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeQ = q;
+  applyFilters();
+}
+
+// Search
+function filterReports(val) { applyFilters(val); }
+
+function applyFilters(searchVal) {
+  const q = activeQ;
+  const s = (searchVal || document.querySelector('.search-input').value).toLowerCase();
+  document.querySelectorAll('.report-item').forEach(item => {
+    const matchQ = q === 'all' || item.dataset.q === q;
+    const matchS = !s || item.dataset.name.toLowerCase().includes(s);
+    item.style.display = matchQ && matchS ? '' : 'none';
+  });
+}
+
+function downloadFull() {
+  const btn = event.target.closest('button');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Downloaded!';
+  setTimeout(() => btn.innerHTML = orig, 2000);
+}
+
+function downloadSelected() {
+  const count = document.querySelectorAll('#heroSections .section-item.checked').length;
+  if (count === 0) { alert('Pilih minimal 1 bagian!'); return; }
+  const btn = event.target.closest('button');
+  const orig = btn.innerHTML;
+  btn.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> ${count} bagian diunduh!`;
+  setTimeout(() => btn.innerHTML = orig, 2000);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdfModal(); });
+</script>
+</body>
+</html>

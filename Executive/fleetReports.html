@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet Report — Executive</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f6fa; --white: #fff; --border: #e4e7f0; --border2: #d1d5e8;
+  --text: #1a1f36; --text2: #52607a; --text3: #8b93b5;
+  --accent: #4361ee; --accent-light: #eef1fd;
+  --green: #0ea569; --green-light: #d1fae5;
+  --red: #ef4444; --red-light: #fee2e2;
+  --orange: #f59e0b; --orange-light: #fef3c7;
+  --purple: #8b5cf6; --purple-light: #ede9fe;
+  --yellow: #eab308; --yellow-light: #fef9c3;
+  --shadow: 0 1px 3px rgba(0,0,0,.08); --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,.18);
+  --radius: 10px; --radius-sm: 6px; --sidebar: 240px;
+}
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 13.5px; }
+
+/* SIDEBAR */
+.sidebar { width: var(--sidebar); min-height: 100vh; background: var(--white); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200; border-right: 1px solid var(--border); }
+.sidebar-logo { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+.logo-nexa { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -.5px; display: flex; align-items: center; gap: 2px; }
+.logo-dot { color: #f97316; }
+.logo-product { font-size: 12px; color: var(--text2); font-weight: 500; margin-top: 1px; }
+.sidebar-nav { flex: 1; padding: 10px 12px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); color: var(--text2); cursor: pointer; transition: all .15s; margin-bottom: 2px; font-size: 13.5px; font-weight: 500; text-decoration: none; }
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--red); color: #fff; padding: 1px 6px; border-radius: 20px; }
+.nav-item.active .nav-badge { background: rgba(255,255,255,.3); }
+.sidebar-logout { padding: 12px; border-top: 1px solid var(--border); }
+.btn-logout { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: none; color: var(--text3); font-size: 13px; font-weight: 500; border: none; cursor: pointer; font-family: inherit; width: 100%; transition: all .15s; }
+.btn-logout:hover { background: var(--red-light); color: var(--red); }
+.btn-logout svg { width: 14px; height: 14px; }
+
+/* MAIN */
+.main { margin-left: var(--sidebar); flex: 1; display: flex; flex-direction: column; }
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 28px; height: 58px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+.breadcrumb { font-size: 13px; color: var(--text); font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-icon { width: 34px; height: 34px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); border: 1px solid var(--border); }
+.topbar-icon svg { width: 16px; height: 16px; }
+.content { padding: 28px; flex: 1; }
+
+/* PAGE HEADER */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+.page-title { font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+.page-desc  { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* KPI ROW */
+.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.kpi-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius: var(--radius) var(--radius) 0 0; }
+.kc-red::before    { background: var(--red); }
+.kc-orange::before { background: var(--orange); }
+.kc-purple::before { background: var(--purple); }
+.kc-green::before  { background: var(--green); }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.kpi-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+.kpi-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.kpi-icon svg { width: 16px; height: 16px; }
+.ki-red    { background: var(--red-light); color: var(--red); }
+.ki-orange { background: var(--orange-light); color: var(--orange); }
+.ki-purple { background: var(--purple-light); color: var(--purple); }
+.ki-green  { background: var(--green-light); color: var(--green); }
+.kpi-val  { font-size: 32px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+.kpi-sub  { font-size: 11.5px; color: var(--text3); margin-top: 4px; }
+.kpi-sub strong { font-weight: 600; color: var(--text2); }
+
+/* FILTER BAR */
+.filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 300px; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text3); }
+.search-input { width: 100%; padding: 9px 12px 9px 32px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text); background: var(--white); outline: none; }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+.filter-group { display: flex; gap: 4px; }
+.f-btn { padding: 8px 13px; font-size: 12px; font-weight: 500; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--white); color: var(--text2); cursor: pointer; font-family: inherit; transition: all .15s; }
+.f-btn:hover { border-color: var(--accent); color: var(--accent); }
+.f-btn.active { font-weight: 600; }
+.f-btn.fa-all    { background: var(--text); color: #fff; border-color: var(--text); }
+.f-btn.fa-crit   { background: var(--red); color: #fff; border-color: var(--red); }
+.f-btn.fa-high   { background: var(--orange); color: #fff; border-color: var(--orange); }
+.f-btn.fa-med    { background: var(--purple); color: #fff; border-color: var(--purple); }
+.f-btn.fa-res    { background: var(--green); color: #fff; border-color: var(--green); }
+.filter-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sort-select { padding: 8px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 12.5px; color: var(--text2); background: var(--white); outline: none; cursor: pointer; }
+
+ 50%{opacity:.5;transform:scale(.85)} }
+
+/* ALERT LIST */
+.alert-list { display: flex; flex-direction: column; gap: 10px; }
+
+.alert-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; transition: box-shadow .15s;
+}
+.alert-card:hover { box-shadow: var(--shadow-md); }
+.alert-card.sev-critical { border-left: 4px solid var(--red); }
+.alert-card.sev-high     { border-left: 4px solid var(--orange); }
+.alert-card.sev-medium   { border-left: 4px solid var(--purple); }
+.alert-card.sev-resolved { border-left: 4px solid var(--green); opacity: .75; }
+
+.alert-main { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; }
+.alert-sev-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.alert-sev-icon svg { width: 16px; height: 16px; }
+.asi-critical { background: var(--red-light); color: var(--red); }
+.asi-high     { background: var(--orange-light); color: var(--orange); }
+.asi-medium   { background: var(--purple-light); color: var(--purple); }
+.asi-resolved { background: var(--green-light); color: var(--green); }
+
+.alert-body { flex: 1; min-width: 0; }
+.alert-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.alert-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.sev-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; }
+.sb-critical { background: var(--red-light); color: var(--red); }
+.sb-high     { background: var(--orange-light); color: #92400e; }
+.sb-medium   { background: var(--purple-light); color: var(--purple); }
+.sb-resolved { background: var(--green-light); color: var(--green); }
+.alert-meta { display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--text3); flex-wrap: wrap; }
+.alert-meta-item { display: flex; align-items: center; gap: 4px; }
+.alert-meta-item svg { width: 11px; height: 11px; }
+.alert-meta-item.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+.alert-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.alert-time { font-size: 11.5px; color: var(--text3); font-family: 'JetBrains Mono', monospace; text-align: right; white-space: nowrap; }
+.alert-expand-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text3); transition: all .15s; }
+.alert-expand-btn:hover { background: var(--bg); }
+.alert-expand-btn svg { width: 13px; height: 13px; transition: transform .2s; }
+.alert-card.expanded .alert-expand-btn svg { transform: rotate(180deg); }
+
+/* DETAIL PANEL */
+.alert-detail { display: none; border-top: 1px solid var(--border); background: #fafbff; }
+.alert-card.expanded .alert-detail { display: block; }
+.alert-detail-inner { padding: 16px 20px 16px 68px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.detail-section { }
+.detail-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.detail-val { font-size: 13px; font-weight: 600; color: var(--text); }
+.detail-val.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.detail-sub { font-size: 11.5px; color: var(--text2); margin-top: 2px; }
+.detail-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.btn-resolve { padding: 7px 14px; background: var(--green); color: #fff; border: none; border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.btn-resolve svg { width: 13px; height: 13px; }
+.btn-investigate { padding: 7px 14px; background: var(--accent-light); color: var(--accent); border: none; border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.btn-investigate svg { width: 13px; height: 13px; }
+.btn-dismiss { padding: 7px 14px; background: var(--bg); color: var(--text2); border: 1px solid var(--border2); border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.detail-incident-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); margin-left: auto; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text3); }
+.empty-state svg { width: 40px; height: 40px; margin: 0 auto 12px; opacity: .4; }
+.empty-state p { font-size: 14px; font-weight: 600; color: var(--text2); }
+.empty-state span { font-size: 12.5px; }
+
+/* PAGINATION */
+.pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+.page-info { font-size: 12px; color: var(--text3); }
+.page-btns { display: flex; gap: 4px; }
+.page-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--white); color: var(--text2); cursor: pointer; font-family: inherit; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.page-btn:hover:not(.active) { background: var(--bg); }
+.page-btn svg { width: 13px; height: 13px; }
+
+/* FILTER SELECT */
+.filter-select {
+  padding: 8px 28px 8px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 12.5px; color: var(--text2); background: var(--white);
+  outline: none; cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center;
+}
+
+/* EXPORT EXCEL BUTTON */
+.btn-export-excel {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  background: #1d6f42; color: #fff; font-size: 12.5px; font-weight: 600;
+  border: none; cursor: pointer; font-family: inherit; transition: background .15s;
+}
+.btn-export-excel:hover { background: #155a34; }
+.btn-export-excel svg { width: 14px; height: 14px; }
+
+/* TABLE CARD */
+.table-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.table-card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.table-card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.table-card-desc  { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  background: #f8f9fc; padding: 10px 14px; text-align: left;
+  font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .5px;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+thead th:first-child { padding-left: 20px; width: 36px; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f9fafc; }
+tbody td { padding: 12px 14px; font-size: 12.5px; color: var(--text2); vertical-align: middle; }
+tbody td:first-child { padding-left: 20px; }
+.td-case { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--text); }
+.td-fleet { font-size: 12.5px; color: var(--text); font-weight: 500; }
+.td-driver { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+
+/* CATEGORY BADGE */
+.cat-badge { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 4px; display: inline-block; letter-spacing: .2px; }
+.cat-sudden  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.cat-over    { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+.cat-zone    { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+.cat-idle    { background: var(--purple-light); color: var(--purple); border: 1px solid #c4b5fd; }
+
+/* SEVERITY BADGE */
+.sev-badge-t { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; display: inline-block; }
+.sev-high   { background: var(--red-light); color: var(--red); }
+.sev-medium { background: var(--orange-light); color: #92400e; }
+.sev-low    { background: var(--purple-light); color: var(--purple); }
+
+/* RESOLUTION TYPE BADGE */
+.res-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 5px; }
+.res-theft  { background: var(--red-light); color: var(--red); }
+.res-vehicle{ background: var(--accent-light); color: var(--accent); }
+.res-driver { background: var(--orange-light); color: #92400e; }
+.res-none   { background: var(--green-light); color: var(--green); }
+
+/* ACTIONS */
+.btn-view-detail { font-size: 12px; font-weight: 500; color: var(--text2); background: none; border: none; cursor: pointer; font-family: inherit; padding: 4px 8px; border-radius: var(--radius-sm); transition: all .15s; display: inline-flex; align-items: center; gap: 4px; }
+.btn-view-detail:hover { background: var(--bg); color: var(--text); }
+.btn-view-detail svg { width: 12px; height: 12px; }
+
+/* TABLE FOOTER */
+.table-footer { padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); background: #f8f9fc; gap: 12px; }
+.table-footer-info { font-size: 12px; color: var(--text3); }
+.table-pagination { display: flex; gap: 4px; }
+.per-page-wrap { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 6px; }
+.per-page-select { padding: 4px 20px 4px 8px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-size: 12px; font-family: inherit; color: var(--text2); background: var(--white); outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238b93b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 5px center; }
+
+/* ROUTE TIMELINE - card style */
+.route-timeline { display: flex; flex-direction: column; gap: 0; }
+.rt-item { display: flex; gap: 14px; align-items: flex-start; }
+.rt-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.rt-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 1; }
+.rt-icon svg { width: 20px; height: 20px; }
+.rt-icon-normal   { background: #fef9c3; color: #ca8a04; }
+.rt-icon-critical { background: var(--red-light); color: var(--red); }
+.rt-icon-green    { background: var(--green-light); color: var(--green); }
+.rt-connector { width: 2px; background: #fde68a; flex: 1; min-height: 20px; margin: 0 auto; }
+.rt-connector-red { background: #fca5a5; }
+.rt-body-wrap { flex: 1; padding-bottom: 16px; min-width: 0; }
+.rt-item:last-child .rt-body-wrap { padding-bottom: 0; }
+.rt-card { border-radius: 10px; padding: 14px 16px; border: 1px solid; }
+.rt-card-normal   { background: #fefce8; border-color: #fde68a; }
+.rt-card-critical { background: #fff1f2; border-color: #fecaca; }
+.rt-card-green    { background: #f0fdf4; border-color: #bbf7d0; }
+.rt-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.rt-time { font-size: 13px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+.rt-place { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.rt-severity-tag { font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 20px; letter-spacing: .4px; flex-shrink: 0; }
+.rt-sev-medium   { background: #fef9c3; color: #92400e; border: 1px solid #fde68a; }
+.rt-sev-critical { background: var(--red-light); color: var(--red); border: 1px solid #fca5a5; }
+.rt-sev-normal   { background: var(--green-light); color: var(--green); border: 1px solid #86efac; }
+.rt-event-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: var(--red); color: #fff; margin-bottom: 8px; }
+.rt-bullets { display: flex; flex-direction: column; gap: 4px; }
+.rt-bullet { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--text2); }
+.rt-bullet::before { content: '•'; color: var(--text3); flex-shrink: 0; margin-top: 1px; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <div class="logo-nexa">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-right:4px">
+          <rect width="24" height="24" rx="6" fill="#4361ee"/>
+          <path d="M6 17L10 7l4 7 2-3 2 3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        nexa<span class="logo-dot">.</span>
+      </div>
+      <div class="logo-product">Diesel Track</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="dashboard.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="strategicReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+      Strategic Reports
+    </a>
+    <a class="nav-item" href="refuelingReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Refueling Reports
+    </a>
+    <a class="nav-item active" href="fleetReports.html">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      Fleet Reports
+    </a>
+  </nav>
+  <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="breadcrumb">Fleet Report</div>
+    <div class="topbar-right">
+      <div class="topbar-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--border)">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">JD</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text)">John Doe</div>
+          <div style="font-size:11px;color:var(--text3)">Executive</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Fleet Incident Report</div>
+        <div class="page-desc">Laporan insiden dan hasil investigasi kasus armada</div>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-row">
+      <div class="kpi-card kc-red">
+        <div class="kpi-top">
+          <div class="kpi-label">High</div>
+          <div class="kpi-icon ki-red">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-val" style="color:var(--red)">1</div>
+        <div class="kpi-sub">Perlu tindakan <strong>segera</strong></div>
+      </div>
+      <div class="kpi-card kc-orange">
+        <div class="kpi-top">
+          <div class="kpi-label">Medium</div>
+          <div class="kpi-icon ki-orange">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-val" style="color:var(--orange)">1</div>
+        <div class="kpi-sub">Perlu <strong>dipantau</strong></div>
+      </div>
+      <div class="kpi-card kc-purple">
+        <div class="kpi-top">
+          <div class="kpi-label">Low</div>
+          <div class="kpi-icon ki-purple">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-val" style="color:var(--purple)">1</div>
+        <div class="kpi-sub">Perlu <strong>dimonitor</strong></div>
+      </div>
+
+    </div>
+
+    <!-- FILTER BAR — same as screenshot -->
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input class="search-input" type="text" placeholder="Search resolved case..." oninput="searchTable(this.value)"/>
+      </div>
+      <select class="filter-select" id="fResType" onchange="applyTableFilters()">
+        <option value="">All Resolution Types</option>
+        <option value="Confirmed Theft">Confirmed Theft</option>
+        <option value="Vehicle Problem">Vehicle Problem</option>
+        <option value="Driver Behavior">Driver Behavior</option>
+        <option value="No Violation">No Violation</option>
+      </select>
+      <select class="filter-select" id="fSeverity" onchange="applyTableFilters()">
+        <option value="">All Severity</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <select class="filter-select" id="fDate" onchange="applyTableFilters()">
+        <option value="30">Date: Last 30 Days</option>
+        <option value="7">Date: Last 7 Days</option>
+        <option value="90">Date: Last 90 Days</option>
+      </select>
+      <div class="filter-right">
+        <button class="btn-export-excel" onclick="exportExcel()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- RESOLVED INCIDENT LOG TABLE -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <div>
+          <div class="table-card-title">Resolved Incident Log</div>
+          <div class="table-card-desc">Cases resolved through Incident Investigation</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="resolvedTable">
+          <thead>
+            <tr>
+              <th><input type="checkbox" style="accent-color:var(--accent)"></th>
+              <th>Case Number</th>
+              <th>Fleet / Driver</th>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>Resolution Type</th>
+              <th>Resolved Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span class="table-footer-info" id="tableInfo">Showing 5 resolved cases</span>
+        <div class="table-pagination">
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">›</button>
+        </div>
+        <div class="per-page-wrap">
+          Per Page: <select class="per-page-select"><option>10</option><option>25</option><option>50</option></select>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+// Modal data per case
+const caseDetails = {
+  'A-2024-0851': {
+    indicators: ['Fuel drop: 53L in 6 minutes', 'No authorized fuel stop', 'CCTV confirms suspicious activity'],
+    fuelLoss: '53L', resolvedBy: 'John Doe', resolvedDate: '07 Nov 2024',
+    notes: 'Siphoning confirmed via GPS + sensor data. Driver suspended pending HR review.',
+    timeline: [
+      { time:'08:00', place:'Depot — Trip Started',       sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 180L','Tank: 95% (180L)'] },
+      { time:'08:20', place:'Anomaly Location (Km 22)',   sev:'CRITICAL', sevCls:'rt-sev-critical', cardCls:'rt-card-critical', iconCls:'rt-icon-critical', connCls:'rt-connector-red', badge:'CRITICAL EVENT', bullets:['GPS signal lost 6 minutes','No authorized fuel stop','Fuel missing: 53L'] },
+      { time:'09:00', place:'Destination — Arrived',      sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 119L','Delivery completed'] },
+    ]
+  },
+  'A-2024-0859': {
+    indicators: ['Fuel drop: 40L in 8 minutes', 'Engine pressure anomaly detected', 'Sensor log confirms fuel leak'],
+    fuelLoss: '40L', resolvedBy: 'John Doe', resolvedDate: '07 Nov 2024',
+    notes: 'Fuel drop caused by faulty injector. Vehicle sent to maintenance workshop.',
+    timeline: [
+      { time:'07:30', place:'Depot — Trip Started',        sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 160L','Tank: 85% (160L)'] },
+      { time:'09:10', place:'Anomaly Location (Km 31)',    sev:'CRITICAL', sevCls:'rt-sev-critical', cardCls:'rt-card-critical', iconCls:'rt-icon-critical', connCls:'rt-connector-red', badge:'CRITICAL EVENT', bullets:['40L drop detected at Km 31','Engine pressure anomaly','Suspected fuel leak'] },
+      { time:'10:00', place:'Workshop — Vehicle Pulled',   sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Vehicle pulled for service','Injector failure confirmed'] },
+    ]
+  },
+  'A-2024-0843': {
+    indicators: ['Consumption 3.1 L/ton vs target 2.3 L/ton', 'Aggressive driving pattern detected', 'Excessive RPM logged'],
+    fuelLoss: '—', resolvedBy: 'John Doe', resolvedDate: '05 Nov 2024',
+    notes: 'Driver counseling conducted. Refresher training on fuel-efficient driving scheduled.',
+    timeline: [
+      { time:'08:00', place:'Depot A',                   sev:'MEDIUM',   sevCls:'rt-sev-medium',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Refueled: 200L','Tank: 100% (200L)'] },
+      { time:'10:30', place:'Checkpoint 1 (Route B)',    sev:'MEDIUM',   sevCls:'rt-sev-medium',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Tank: 60% (120L)','Speed: 88 km/h (high)'] },
+      { time:'13:00', place:'Anomaly — High Consumption',sev:'CRITICAL', sevCls:'rt-sev-critical', cardCls:'rt-card-critical', iconCls:'rt-icon-critical', connCls:'rt-connector-red', badge:'CRITICAL EVENT', bullets:['3.1 L/ton — target 2.3 L/ton','Excessive RPM logged throughout trip','Fuel: 45L remaining'] },
+    ]
+  },
+  'A-2024-0839': {
+    indicators: ['Vehicle deviated 2.3 km from assigned zone', 'Driver confirmed traffic detour', 'No fuel anomaly detected'],
+    fuelLoss: '—', resolvedBy: 'John Doe', resolvedDate: '04 Nov 2024',
+    notes: 'Driver reported sudden road closure. Route deviation accepted as valid.',
+    timeline: [
+      { time:'09:00', place:'Depot — Trip Started',       sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Zone: Delivery Area B','Tank: 90% (170L)'] },
+      { time:'11:20', place:'Out of Zone (Jl. Bypass)',   sev:'MEDIUM',   sevCls:'rt-sev-medium',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['2.3 km outside assigned zone','Driver reported road closure','No fuel anomaly detected'] },
+      { time:'12:30', place:'Destination — Arrived',      sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Delivery completed on time','Route deviation accepted'] },
+    ]
+  },
+  'A-2024-0835': {
+    indicators: ['Fuel drop: 61L in 5 minutes', 'No fuel station in vicinity', 'Vehicle stopped on isolated road'],
+    fuelLoss: '61L', resolvedBy: 'John Doe', resolvedDate: '03 Nov 2024',
+    notes: 'Siphoning confirmed. Driver terminated. Police report filed.',
+    timeline: [
+      { time:'06:45', place:'Depot — Trip Started',       sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 200L','Tank: 100% (200L)'] },
+      { time:'08:05', place:'Anomaly Location (Km 18)',   sev:'CRITICAL', sevCls:'rt-sev-critical', cardCls:'rt-card-critical', iconCls:'rt-icon-critical', connCls:'rt-connector-red', badge:'CRITICAL EVENT', bullets:['GPS signal lost 8 minutes','61L fuel missing in 5 min','No authorized fuel stop nearby'] },
+      { time:'09:30', place:'Destination — Arrived',      sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 139L','Siphoning confirmed by CCTV'] },
+    ]
+  },
+  'A-2024-0821': {
+    indicators: ['Vehicle idle 47 minutes at checkpoint', 'Limit: 15 minutes', 'Estimated 3.2L wasted'],
+    fuelLoss: '3.2L', resolvedBy: 'John Doe', resolvedDate: '01 Nov 2024',
+    notes: 'Driver warned. Idle monitoring alert threshold tightened to 10 minutes.',
+    timeline: [
+      { time:'08:00', place:'Depot — Trip Started',       sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 190L','Tank: 95% (190L)'] },
+      { time:'10:00', place:'Checkpoint B — Idle Start',  sev:'MEDIUM',   sevCls:'rt-sev-medium',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Engine on, vehicle stationary','Speed: 0 km/h'] },
+      { time:'10:47', place:'Checkpoint B — Idle End',    sev:'CRITICAL', sevCls:'rt-sev-critical', cardCls:'rt-card-critical', iconCls:'rt-icon-critical', connCls:'rt-connector-red', badge:'CRITICAL EVENT', bullets:['47 min total idle — limit 15 min','Est. 3.2L wasted','Driver alerted via app'] },
+      { time:'12:00', place:'Destination — Arrived',      sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Delivery completed','Fuel: 155L remaining'] },
+    ]
+  },
+  'A-2024-0817': {
+    indicators: ['Fuel drop: 48L in 7 minutes', 'GPS shows vehicle off-route', 'No authorized stop logged'],
+    fuelLoss: '48L', resolvedBy: 'John Doe', resolvedDate: '30 Oct 2024',
+    notes: 'Confirmed theft. Driver contract terminated. HR process ongoing.',
+    timeline: [
+      { time:'07:00', place:'Depot — Trip Started',       sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 175L','Tank: 88% (175L)'] },
+      { time:'09:12', place:'Anomaly Location (Km 25)',   sev:'CRITICAL', sevCls:'rt-sev-critical', cardCls:'rt-card-critical', iconCls:'rt-icon-critical', connCls:'rt-connector-red', badge:'CRITICAL EVENT', bullets:['GPS signal lost 10 minutes','48L missing in 7 min','No fuel station in vicinity'] },
+      { time:'10:30', place:'Destination — Arrived',      sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Fuel: 127L','Confirmed theft — driver terminated'] },
+    ]
+  },
+  'A-2024-0809': {
+    indicators: ['Vehicle deviated 1.8 km from route', 'Driver reported road closure', 'Returned to route within 12 min'],
+    fuelLoss: '—', resolvedBy: 'John Doe', resolvedDate: '28 Oct 2024',
+    notes: 'Valid deviation due to road works. No penalty issued.',
+    timeline: [
+      { time:'08:30', place:'Depot — Trip Started',       sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Route: A → C','Tank: 92% (175L)'] },
+      { time:'10:05', place:'Zone Deviation (Jl. Gatot)', sev:'MEDIUM',   sevCls:'rt-sev-medium',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['1.8 km off assigned route','Road works reported by driver'] },
+      { time:'10:17', place:'Back on Route',              sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['Rejoined assigned route','12 min off-route total'] },
+      { time:'12:00', place:'Destination — Arrived',      sev:'NORMAL',   sevCls:'rt-sev-normal',   cardCls:'rt-card-normal',   iconCls:'rt-icon-normal',   connCls:'',          badge:null,           bullets:['On time delivery','No penalty issued'] },
+    ]
+  },
+};
+
+const cases = [
+  { caseNum:'A-2024-0851', title:'Fuel Theft Attempt',       fleet:'F-005', driver:'Budi Santoso',    category:'SUDDEN DROP',     catCls:'cat-sudden', severity:'High',   sevCls:'sev-high',   resType:'Confirmed Theft', resCls:'res-theft',   resIcon:'🔒', resolvedDate:'07 Nov 2024' },
+  { caseNum:'A-2024-0859', title:'Fuel Drop Anomaly',        fleet:'F-010', driver:'Taufik Hidayat',  category:'SUDDEN DROP',     catCls:'cat-sudden', severity:'High',   sevCls:'sev-high',   resType:'Vehicle Problem', resCls:'res-vehicle', resIcon:'🚛', resolvedDate:'07 Nov 2024' },
+  { caseNum:'A-2024-0843', title:'Overconsumption Alert',    fleet:'F-008', driver:'Doni Firmansyah', category:'OVERCONSUMPTION', catCls:'cat-over',   severity:'Medium', sevCls:'sev-medium', resType:'Driver Behavior', resCls:'res-driver',  resIcon:'👤', resolvedDate:'05 Nov 2024' },
+  { caseNum:'A-2024-0839', title:'Out of Zone Movement',     fleet:'F-014', driver:'Daffa Putra',     category:'OUT OF ZONE',     catCls:'cat-zone',   severity:'Medium', sevCls:'sev-medium',    resType:'No Violation',    resCls:'res-none',    resIcon:'✅', resolvedDate:'04 Nov 2024' },
+  { caseNum:'A-2024-0835', title:'Sudden Drop Detection',    fleet:'F-006', driver:'Bagas Pratama',   category:'SUDDEN DROP',     catCls:'cat-sudden', severity:'High',   sevCls:'sev-high',   resType:'Confirmed Theft', resCls:'res-theft',   resIcon:'🔒', resolvedDate:'03 Nov 2024' },
+  { caseNum:'A-2024-0821', title:'Idle Excessive Alert',     fleet:'F-012', driver:'Agus Prasetyo',   category:'IDLE',            catCls:'cat-idle',   severity:'Medium', sevCls:'sev-medium', resType:'Driver Behavior', resCls:'res-driver',  resIcon:'👤', resolvedDate:'01 Nov 2024' },
+  { caseNum:'A-2024-0817', title:'Fuel Theft Attempt',       fleet:'F-003', driver:'Hendra Wijaya',   category:'SUDDEN DROP',     catCls:'cat-sudden', severity:'High',   sevCls:'sev-high',   resType:'Confirmed Theft', resCls:'res-theft',   resIcon:'🔒', resolvedDate:'30 Oct 2024' },
+  { caseNum:'A-2024-0809', title:'Route Deviation Detected', fleet:'F-009', driver:'Rudi Hartono',    category:'OUT OF ZONE',     catCls:'cat-zone',   severity:'Medium', sevCls:'sev-medium',    resType:'No Violation',    resCls:'res-none',    resIcon:'✅', resolvedDate:'28 Oct 2024' },
+];
+
+let filtered = [...cases];
+
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">Tidak ada data ditemukan</td></tr>';
+    document.getElementById('tableInfo').textContent = 'Showing 0 resolved cases';
+    return;
+  }
+  tbody.innerHTML = data.map(c => `
+    <tr>
+      <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+      <td><span class="td-case">${c.caseNum}</span></td>
+      <td>
+        <div class="td-fleet">${c.fleet}</div>
+        <div class="td-driver">${c.driver}</div>
+      </td>
+      <td><span class="cat-badge ${c.catCls}">${c.category}</span></td>
+      <td><span class="sev-badge-t ${c.sevCls}">${c.severity}</span></td>
+      <td><span class="res-badge ${c.resCls}">${c.resIcon} ${c.resType}</span></td>
+      <td style="font-size:12.5px;color:var(--text2)">${c.resolvedDate}</td>
+      <td>
+        <button class="btn-view-detail" onclick="openModal('${c.caseNum}')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          View Detail
+        </button>
+      </td>
+    </tr>
+  `).join('');
+  document.getElementById('tableInfo').textContent = `Showing ${data.length} resolved cases`;
+}
+
+function applyTableFilters() {
+  const q = (document.querySelector('.search-input')?.value || '').toLowerCase();
+  const resType = document.getElementById('fResType').value;
+  const sev = document.getElementById('fSeverity').value;
+  filtered = cases.filter(c => {
+    const matchQ = !q || (c.caseNum + c.title + c.fleet + c.driver + c.category + c.resType).toLowerCase().includes(q);
+    const matchR = !resType || c.resType === resType;
+    const matchS = !sev || c.severity === sev;
+    return matchQ && matchR && matchS;
+  });
+  renderTable(filtered);
+}
+
+function searchTable(val) { applyTableFilters(); }
+
+function exportExcel() {
+  // Placeholder - would trigger actual export
+  alert('Exporting to Excel...');
+}
+
+// Init
+renderTable(cases);
+
+
+function openModal(caseNum) {
+  const c = cases.find(x => x.caseNum === caseNum);
+  const d = caseDetails[caseNum];
+  if (!c || !d) return;
+
+  // Header
+  document.getElementById('mdCaseNum').textContent = c.caseNum;
+  document.getElementById('mdFleetDriver').textContent = `Fleet ${c.fleet} · ${c.driver}`;
+
+  // Category + severity badges
+  const catBadge = document.getElementById('mdCatBadge');
+  catBadge.textContent = c.category;
+  catBadge.className = 'cat-badge ' + c.catCls;
+
+  const sevBadge = document.getElementById('mdSevBadge');
+  sevBadge.textContent = c.severity;
+  sevBadge.className = 'sev-badge-t ' + c.sevCls;
+
+  // Resolved banner
+  document.getElementById('mdResolvedText').textContent = `Case resolved on ${d.resolvedDate} by ${d.resolvedBy}`;
+
+  // Resolution type badge
+  const resBadge = document.getElementById('mdResBadge');
+  resBadge.innerHTML = c.resIcon + ' ' + c.resType;
+  resBadge.className = 'res-badge ' + c.resCls;
+
+  // Fuel loss
+  const fl = document.getElementById('mdFuelLoss');
+  fl.textContent = d.fuelLoss;
+  fl.style.color = d.fuelLoss === '—' ? 'var(--text3)' : 'var(--red)';
+
+  // Key indicators
+  document.getElementById('mdIndicators').innerHTML = d.indicators.map(ind => `
+    <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text2)">
+      <span style="color:var(--orange);font-size:16px;line-height:1.2;flex-shrink:0">⚠</span>
+      <span>${ind}</span>
+    </div>
+  `).join('');
+
+  // Route Timeline - card style
+  document.getElementById('mdTimeline').innerHTML = d.timeline.map((t, i) => {
+    const isLast = i === d.timeline.length - 1;
+    const truckIcon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l1 1h1m8-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6.707-1l.293.293"/></svg>`;
+    const warnIcon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+    const icon = t.iconCls === 'rt-icon-critical' ? warnIcon : truckIcon;
+    const connector = !isLast ? `<div class="rt-connector ${t.connCls || ''}"></div>` : '';
+    const badge = t.badge ? `<div class="rt-event-badge">${t.badge}</div>` : '';
+    const bullets = t.bullets.map(b => `<div class="rt-bullet">${b}</div>`).join('');
+    return `
+    <div class="rt-item">
+      <div class="rt-left">
+        <div class="rt-icon ${t.iconCls}">${icon}</div>
+        ${connector}
+      </div>
+      <div class="rt-body-wrap">
+        <div class="rt-card ${t.cardCls}">
+          <div class="rt-card-header">
+            <div class="rt-time">${t.time}</div>
+            <span class="rt-severity-tag ${t.sevCls}">${t.sev}</span>
+          </div>
+          <div class="rt-place">${t.place}</div>
+          ${badge}
+          <div class="rt-bullets">${bullets}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Auditor notes
+  document.getElementById('mdNotes').textContent = d.notes;
+
+  // Show modal
+  const overlay = document.getElementById('modalOverlay');
+  overlay.style.display = 'flex';
+  setTimeout(() => {
+    document.getElementById('modalPanel').scrollTop = 0;
+  }, 10);
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) {
+    closeModalBtn();
+  }
+}
+
+function closeModalBtn() {
+  document.getElementById('modalOverlay').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+</script>
+
+<!-- MODAL OVERLAY -->
+<div id="modalOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;padding:24px" onclick="closeModal(event)">
+  <div id="modalPanel" style="width:100%;max-width:560px;max-height:90vh;background:#fff;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);border-radius:12px;display:flex;flex-direction:column;">
+
+    <!-- Modal Header -->
+    <div style="padding:24px 24px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:10">
+      <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px">Resolved Case Detail</div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <div id="mdCaseNum" style="font-size:26px;font-weight:800;color:var(--text);letter-spacing:-1px;font-family:'JetBrains Mono',monospace"></div>
+          <div id="mdFleetDriver" style="font-size:13px;color:var(--text2);margin-top:3px"></div>
+        </div>
+        <button onclick="closeModalBtn()" style="width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);flex-shrink:0">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Category + Severity badges -->
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <span id="mdCatBadge" class="cat-badge" style="font-size:12px;padding:4px 12px"></span>
+        <span id="mdSevBadge" class="sev-badge-t" style="font-size:12px;padding:4px 12px"></span>
+      </div>
+
+      <!-- Resolved banner -->
+      <div id="mdResolvedBanner" style="margin-top:14px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--green)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" style="width:16px;height:16px;flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span id="mdResolvedText"></span>
+      </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div style="padding:20px 24px;flex:1">
+
+      <!-- Resolution Type + Fuel Loss -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div>
+          <div style="font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Resolution Type</div>
+          <span id="mdResBadge" class="res-badge" style="font-size:12.5px;padding:5px 12px"></span>
+        </div>
+        <div>
+          <div style="font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Fuel Loss</div>
+          <div id="mdFuelLoss" style="font-size:22px;font-weight:800;color:var(--red);letter-spacing:-1px"></div>
+        </div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin-bottom:20px"></div>
+
+      <!-- Key Indicators -->
+      <div style="margin-bottom:20px">
+        <div style="font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Key Indicators</div>
+        <div id="mdIndicators" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin-bottom:20px"></div>
+
+      <!-- Route Timeline -->
+      <div style="margin-bottom:20px">
+        <div style="font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px">Route Timeline</div>
+        <div id="mdTimeline" class="route-timeline"></div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin-bottom:20px"></div>
+
+      <!-- Auditor Notes -->
+      <div>
+        <div style="font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Auditor Notes</div>
+        <div id="mdNotes" style="background:var(--bg);border-radius:var(--radius-sm);padding:14px;font-size:13px;color:var(--text2);line-height:1.6;border:1px solid var(--border)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

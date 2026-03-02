@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DieselTrack — Admin Dashboard</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: #f8fafc;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      color: #111827;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 4px;
+    }
+    
+    :root{
+         --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-200: #bfdbfe;
+    --blue-400: #60a5fa; --blue-500: #3b82f6; --blue-600: #2563eb; --blue-700: #1d4ed8;
+    --indigo-50: #eef2ff;
+    --emerald-50: #ecfdf5; --emerald-100: #d1fae5; --emerald-200: #a7f3d0;
+    --emerald-500: #10b981; --emerald-600: #059669; --emerald-700: #047857;
+    --amber-50: #fffbeb; --amber-100: #fef3c7; --amber-200: #fde68a;
+    --amber-500: #f59e0b; --amber-600: #d97706; --amber-700: #b45309;
+    --red-50: #fef2f2; --red-100: #fee2e2; --red-200: #fecaca;
+    --red-400: #f87171; --red-500: #ef4444; --red-600: #dc2626;
+    --orange-100: #ffedd5; --orange-700: #c2410c; --orange-200: #fed7aa;
+    --violet-50: #f5f3ff; --violet-500: #8b5cf6; --violet-600: #7c3aed;
+    --rose-50: #fff1f2;
+    --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1; --gray-400: #94a3b8; --gray-500: #64748b;
+    --gray-600: #475569; --gray-700: #334155; --gray-800: #1e293b; --gray-900: #0f172a;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+    --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.1), 0 10px 10px -5px rgba(0,0,0,.04);
+    --shadow-2xl: 0 25px 50px -12px rgba(0,0,0,.25);
+    --radius-lg: 0.5rem; --radius-xl: 0.75rem; --radius-2xl: 1rem;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      transition: width 0.3s ease;
+      overflow: hidden;
+    }
+
+    #sidebar.collapsed {
+      width: 64px;
+      min-width: 64px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #2563eb;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-text .title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .logo-text .sub {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .sidebar-toggle {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      color: #9ca3af;
+      display: flex;
+    }
+
+    .sidebar-toggle:hover {
+      background: #f3f4f6;
+    }
+
+    .role-badge {
+      margin: 12px 16px;
+      padding: 6px 8px;
+      background: #eff6ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .role-badge span {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+    .role-badge .sub {
+      margin-left: auto;
+      font-size: 11px;
+      color: #93c5fd;
+    }
+
+    nav {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4b5563;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .nav-item.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .nav-item.active svg {
+      color: #fff;
+    }
+
+    .nav-item svg {
+      flex-shrink: 0;
+      color: #9ca3af;
+    }
+
+    .nav-item.active svg {
+      color: #fff !important;
+    }
+
+    .nav-item:hover svg {
+      color: #6b7280;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .nav-children {
+      padding-left: 16px;
+    }
+
+    .nav-child {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      transition: background 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-child:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .sidebar-user {
+      padding: 12px;
+      border-top: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .user-row:hover {
+      background: #f9fafb;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-info .name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .user-info .role {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    #sidebar.collapsed .logo-text,
+    #sidebar.collapsed .role-badge,
+    #sidebar.collapsed .nav-label,
+    #sidebar.collapsed .nav-badge,
+    #sidebar.collapsed .nav-children,
+    #sidebar.collapsed .user-info,
+    #sidebar.collapsed .nav-chevron {
+      display: none;
+    }
+
+    #sidebar.collapsed .user-row {
+      justify-content: center;
+    }
+
+    #sidebar.collapsed .sidebar-logo {
+      justify-content: center;
+    }
+
+    #sidebar.collapsed .sidebar-toggle {
+      margin-left: 0;
+    }
+    .sidebar-logout {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+.btn-logout {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 10px; border-radius: var(--radius-sm);
+  background: #ef4444; color: #fff; font-size: 13.5px; font-weight: 600;
+  border: none; cursor: pointer; transition: background .15s; font-family: inherit;
+}
+.btn-logout:hover { background: #dc2626; }
+.btn-logout svg { width: 16px; height: 16px; }
+
+
+    /* ── Main ── */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+/* ── Layout ── */
+  .page { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; min-height: 100vh; }
+
+    /* ── Top Bar ── */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+      position: sticky;
+      top: 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .breadcrumb .current {
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sys-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .sys-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .notif-wrap {
+      position: relative;
+      cursor: pointer;
+      display: flex;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      background: #ef4444;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .main {
+        padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; min-height: 100vh;
+    }
+
+    /* ── Header ── */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; }
+  .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+  .page-header p { font-size: 0.875rem; color: var(--gray-500); margin-top: 2px; }
+
+  /* ── Buttons ── */
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--blue-600); color: var(--white);
+    font-size: 0.875rem; font-weight: 600; padding: 0.625rem 1rem;
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);
+    transition: background .15s;
+  }
+  .btn-primary:hover { background: var(--blue-700); }
+
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--white); border: 1px solid var(--gray-200);
+    color: var(--gray-700); font-size: 0.875rem; font-weight: 500;
+    padding: 0.5rem 0.875rem; border-radius: var(--radius-xl);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .btn-outline:hover { border-color: var(--gray-300); box-shadow: var(--shadow-sm); }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    color: var(--blue-600); font-size: 0.75rem; font-weight: 500;
+    padding: 0.375rem 0.625rem; border-radius: var(--radius-lg);
+    transition: background .15s, color .15s;
+  }
+  .btn-ghost:hover { background: var(--blue-50); color: var(--blue-700); }
+
+  /* ── Dropdown ── */
+  .dropdown-wrap { position: relative; }
+  .dropdown-menu {
+    position: absolute; right: 0; top: calc(100% + 8px);
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+    z-index: 100; overflow: hidden; min-width: 11rem;
+    display: none;
+  }
+  .dropdown-menu.open { display: block; }
+  .dropdown-item {
+    display: flex; align-items: center; gap: 0.625rem;
+    width: 100%; padding: 0.625rem 1rem;
+    font-size: 0.875rem; color: var(--gray-700);
+    text-align: left; transition: background .1s;
+  }
+  .dropdown-item:hover { background: var(--gray-50); }
+
+  .filter-dropdown { left: 0; right: auto; min-width: 11rem; }
+  .filter-dropdown-sm { left: 0; right: auto; min-width: 9rem; }
+  .filter-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 0.625rem 1rem;
+    font-size: 0.875rem; color: var(--gray-700);
+    text-align: left; transition: background .1s;
+  }
+  .filter-item:hover { background: var(--gray-50); }
+  .filter-item.active { background: var(--blue-50); color: var(--blue-700); font-weight: 600; }
+
+  /* ── Filters ── */
+  .filters-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .filters-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--gray-500); }
+  .filter-pills { display: flex; align-items: center; gap: 0.5rem; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.375rem;
+    background: var(--blue-100); color: var(--blue-700);
+    font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+  }
+  .pill button { display: flex; align-items: center; color: inherit; }
+  .chevron { transition: transform .2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl); padding: 0.25rem;
+  }
+  .tab-btn {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 1rem; border-radius: var(--radius-lg);
+    font-size: 0.875rem; font-weight: 600; color: var(--gray-500);
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--gray-700); background: var(--gray-50); }
+  .tab-btn.active { background: var(--blue-600); color: var(--white); box-shadow: var(--shadow-sm); }
+
+  /* ── Tab Panels ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* ── Cards Grid ── */
+  .cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .cards-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .cards-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+
+  .card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl); padding: 1.25rem;
+    transition: box-shadow .15s;
+  }
+  .card:hover { box-shadow: var(--shadow-md); }
+
+  .card-icon {
+    width: 2.5rem; height: 2.5rem; border-radius: var(--radius-xl);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .card-value { font-size: 1.875rem; font-weight: 700; color: var(--gray-900); font-variant-numeric: tabular-nums; }
+  .card-value span { font-size: 0.875rem; color: var(--gray-400); font-weight: 400; }
+  .card-label { font-size: 0.875rem; font-weight: 600; color: var(--gray-700); }
+  .card-sub { font-size: 0.75rem; color: var(--gray-400); margin-top: 2px; }
+
+  /* color variants */
+  .blue-icon { background: var(--blue-50); color: var(--blue-500); }
+  .amber-icon { background: var(--amber-50); color: var(--amber-500); }
+  .emerald-icon { background: var(--emerald-50); color: var(--emerald-500); }
+  .violet-icon { background: var(--violet-50); color: var(--violet-500); }
+  .red-icon { background: var(--red-50); color: var(--red-500); }
+
+  /* ── Highlight Cards ── */
+  .highlight-card {
+    border-radius: var(--radius-xl); padding: 1.25rem;
+    border: 1px solid;
+  }
+  .highlight-card .hc-tag {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    margin-bottom: 0.75rem;
+  }
+  .highlight-card .hc-name { font-size: 1.2rem; font-weight: 700; color: var(--gray-900); }
+  .highlight-card .hc-sub { font-size: 0.75rem; color: var(--gray-500); margin-top: 2px; }
+  .highlight-card .hc-metric { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+  .highlight-card .hc-metric .big { font-size: 1.75rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .highlight-card .hc-metric .unit { font-size: 0.875rem; color: var(--gray-400); }
+  .big-num { font-size: 3rem; font-weight: 900; color: var(--gray-900); font-variant-numeric: tabular-nums; }
+
+  .hc-green { background: linear-gradient(135deg, var(--emerald-50), #f0fdf4); border-color: var(--emerald-200); }
+  .hc-green .hc-tag { color: var(--emerald-700); }
+  .hc-green .big { color: var(--emerald-600); }
+  .hc-blue { background: linear-gradient(135deg, var(--blue-50), var(--indigo-50)); border-color: var(--blue-200); }
+  .hc-blue .hc-tag { color: var(--blue-700); }
+  .hc-blue .big { color: var(--blue-600); }
+  .hc-gray { background: linear-gradient(135deg, var(--gray-50), #f1f5f9); border-color: var(--gray-200); }
+  .hc-gray .hc-tag { color: var(--gray-500); }
+  .hc-gray .big { color: var(--gray-700); }
+  .hc-red { background: linear-gradient(135deg, var(--red-50), var(--rose-50)); border-color: var(--red-200); }
+  .hc-red .hc-tag { color: var(--red-600); }
+  .hc-red .big { color: var(--red-500); }
+  .hc-white { background: var(--white); border-color: var(--gray-200); display: flex; flex-direction: column; justify-content: space-between; }
+  .hc-white .hc-tag { color: var(--blue-700); }
+
+  /* ── Charts ── */
+  .chart-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl); padding: 1.25rem;
+  }
+  .chart-card h3 { font-size: 0.9375rem; font-weight: 600; color: var(--gray-900); }
+  .chart-card p { font-size: 0.75rem; color: var(--gray-400); margin-top: 2px; margin-bottom: 1rem; }
+  .chart-wrap { position: relative; height: 220px; }
+
+  /* ── Table ── */
+  .table-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl); overflow: hidden;
+  }
+  .table-card-header {
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-card-header h3 { font-size: 0.9375rem; font-weight: 600; color: var(--gray-900); }
+  .table-card-header p { font-size: 0.75rem; color: var(--gray-400); margin-top: 2px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  thead tr { background: var(--gray-50); border-bottom: 1px solid var(--gray-100); }
+  th {
+    padding: 0.75rem 1rem; text-align: left;
+    font-size: 0.7rem; font-weight: 600; color: var(--gray-500);
+    text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--gray-50); transition: background .1s; }
+  tbody tr:hover { background: var(--gray-50); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 0.75rem 1rem; vertical-align: middle; }
+
+  /* ── Mini bar ── */
+  .mini-bar-wrap { display: flex; align-items: center; gap: 0.5rem; }
+  .mini-bar-bg { height: 6px; border-radius: 9999px; background: var(--gray-100); overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 9999px; }
+  .mini-bar-w16 { width: 4rem; }
+  .mini-bar-w20 { width: 5rem; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 8px;
+    border-radius: 9999px; font-size: 0.7rem; font-weight: 700;
+    border: 1px solid; white-space: nowrap;
+  }
+  .badge-emerald { background: var(--emerald-100); color: var(--emerald-700); border-color: var(--emerald-200); }
+  .badge-amber   { background: var(--amber-100);   color: var(--amber-700);   border-color: var(--amber-200); }
+  .badge-orange  { background: var(--orange-100);  color: var(--orange-700);  border-color: var(--orange-200); }
+  .badge-red     { background: var(--red-100);     color: var(--red-600);     border-color: var(--red-200); }
+  .badge-gray    { background: var(--gray-100);    color: var(--gray-600);    border-color: var(--gray-200); }
+  .badge-gray-sm { background: var(--gray-100); color: var(--gray-600); border: 1px solid var(--gray-200); padding: 2px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+
+  /* score text colors */
+  .score-emerald { color: var(--emerald-600); }
+  .score-blue    { color: var(--blue-600); }
+  .score-amber   { color: var(--amber-600); }
+  .score-red     { color: var(--red-600); }
+
+  /* violations badges */
+  .viol-low  { background: var(--gray-100); color: var(--gray-600); border-color: var(--gray-200); }
+  .viol-mid  { background: var(--amber-50); color: var(--amber-600); border-color: var(--amber-200); }
+  .viol-high { background: var(--red-50);   color: var(--red-600);   border-color: var(--red-200); }
+
+  /* Driver avatar */
+  .driver-cell { display: flex; align-items: center; gap: 0.625rem; }
+  .avatar {
+    width: 1.75rem; height: 1.75rem; border-radius: 50%;
+    background: linear-gradient(135deg, #60a5fa, #2563eb);
+    color: var(--white); font-size: 0.625rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .avatar-lg {
+    width: 3rem; height: 3rem; border-radius: 50%;
+    background: linear-gradient(135deg, #60a5fa, #2563eb);
+    color: var(--white); font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* mono text */
+  .mono { font-family: 'Courier New', monospace; }
+
+  /* ── Modal ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+    display: none;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--white); border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-2xl); width: 100%; max-width: 36rem;
+    margin: 1rem; border: 1px solid var(--gray-200); overflow: hidden;
+    position: relative; z-index: 201;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-100);
+    background: var(--gray-50);
+  }
+  .modal-header h2 { font-size: 1rem; font-weight: 700; color: var(--gray-900); }
+  .modal-close {
+    padding: 0.375rem; border-radius: var(--radius-lg);
+    color: var(--gray-500); transition: background .1s, color .1s;
+  }
+  .modal-close:hover { background: var(--gray-200); color: var(--gray-700); }
+  .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+  .modal-profile {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem; background: var(--gray-50);
+    border-radius: var(--radius-xl); border: 1px solid var(--gray-100);
+  }
+  .modal-profile-info { flex: 1; }
+  .modal-profile-info .name { font-weight: 700; color: var(--gray-900); }
+  .modal-profile-info .sub { font-size: 0.75rem; color: var(--gray-400); }
+  .modal-score { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .modal-score span { font-size: 0.875rem; color: var(--gray-400); font-weight: 400; }
+
+  .breakdown-row { margin-bottom: 0.75rem; }
+  .breakdown-row:last-child { margin-bottom: 0; }
+  .breakdown-labels { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px; }
+  .breakdown-labels span:first-child { color: var(--gray-600); }
+
+  .alert-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.75rem; border-radius: var(--radius-xl); border: 1px solid;
+  }
+  .alert-row.warn { background: var(--amber-50); border-color: var(--amber-200); }
+  .alert-row.crit { background: var(--red-50); border-color: var(--red-200); }
+  .alert-row span { font-size: 0.875rem; font-weight: 600; color: var(--gray-700); }
+
+  .modal-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .meta-cell {
+    padding: 0.75rem; background: var(--gray-50);
+    border-radius: var(--radius-xl); border: 1px solid var(--gray-100);
+  }
+  .meta-cell .meta-label { font-size: 0.75rem; color: var(--gray-400); margin-bottom: 4px; }
+  .meta-cell .meta-value { font-weight: 700; color: var(--gray-800); }
+
+  .modal-actions { display: flex; gap: 0.75rem; padding-top: 4px; }
+
+  .section-title { font-size: 0.875rem; font-weight: 600; color: var(--gray-700); margin-bottom: 0.75rem; }
+
+  /* ── SVG Icon helper ── */
+  svg { display: inline-block; vertical-align: middle; }
+
+  /* ── Trend icons ── */
+  .trend-up { color: var(--emerald-500); }
+  .trend-down { color: var(--red-400); }
+
+  /* ── Truck fleet icon ── */
+  .truck-icon-wrap {
+    width: 3rem; height: 3rem; border-radius: var(--radius-xl);
+    background: var(--blue-100); display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+  }
+
+  /* responsive fallback */
+  @media (max-width: 900px) {
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+    .cards-grid-3 { grid-template-columns: 1fr; }
+    .cards-grid-2 { grid-template-columns: 1fr; }
+  }
+   
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+  <aside id="sidebar">
+
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3" />
+          <rect x="9" y="11" width="14" height="10" rx="2" />
+          <circle cx="12" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="title">DieselTrack</div>
+        <div class="sub">Fleet Management</div>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav>
+      <a href="dashboard.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'dashboard')">
+
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect width="7" height="9" x="3" y="3" rx="1" />
+            <rect width="7" height="5" x="14" y="3" rx="1" />
+            <rect width="7" height="9" x="14" y="12" rx="1" />
+            <rect width="7" height="5" x="3" y="16" rx="1" />
+          </svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+      </a>
+      <a href="liveMap.html" style="text-decoration:none">
+
+        <button class="nav-item" onclick="setNav(this,'livemap')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path
+              d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+            <path d="M15 5.764v15M9 3.236v15" />
+          </svg>
+          <span class="nav-label">Live Maps</span>
+        </button>
+      </a>
+      <a href="fleetOperation.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'history')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span class="nav-label">Fleet Operation</span>
+        </button>
+      </a>
+      <a href="operationHistory.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'history')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span class="nav-label">Operation History</span>
+        </button>
+      </a>
+      <a href="refuelingAnalytics.html" style="text-decoration:none">
+        <button class="nav-item" onclick="toggleRefueling()">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18" />
+            <path d="M3 22h12" />
+            <path d="M7 10h4" />
+          </svg>
+          <span class="nav-label">Refueling Analytics</span>
+        </button>
+      </a>
+      <a href="alerts.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'alerts')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <span class="nav-label">Alerts</span>
+        </button>
+      </a>
+      <a href="fuelLimitApproval.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'approval')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <path d="m9 11 3 3L22 4" />
+          </svg>
+          <span class="nav-label">Fuel Limit Approval</span>
+        </button>
+      </a>
+      <a href="reports.html" style="text-decoration:none">
+        <button class="nav-item active" onclick="setNav(this,'reports')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <line x1="18" x2="18" y1="20" y2="10" />
+            <line x1="12" x2="12" y1="20" y2="4" />
+            <line x1="6" x2="6" y1="20" y2="14" />
+          </svg>
+          <span class="nav-label">Reports</span>
+        </button></a>
+    </nav>
+
+    <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+  </aside>
+
+  <!-- ── Main ───────────────────────────────────────────────────────── -->
+  <div id="main">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>DieselTrack</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span class="current" id="breadcrumb-label">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="sys-status">
+          <div class="sys-dot"></div>
+          <span>All systems operational</span>
+        </div>
+        <div class="notif-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <div class="notif-badge">8</div>
+        </div>
+      </div>
+    </div>
+    <div class="page">
+
+    
+
+     <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div>
+      <h1>Reports</h1>
+      <p>Strategic analysis &amp; performance review</p>
+    </div>
+    <div class="dropdown-wrap">
+      <button class="btn-primary" id="exportBtn" onclick="toggleDropdown('exportMenu', this)">
+        <!-- download icon -->
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Report
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron" id="exportChevron"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="dropdown-menu" id="exportMenu">
+        <button class="dropdown-item" onclick="closeDropdown('exportMenu','exportChevron')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-400)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export as PDF
+        </button>
+        <button class="dropdown-item" onclick="closeDropdown('exportMenu','exportChevron')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-400)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export as Excel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Filters ── -->
+  <div class="filters-row">
+    <div class="filters-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <span style="font-weight:500">Filters:</span>
+    </div>
+
+    <!-- Period -->
+    <div class="dropdown-wrap">
+      <button class="btn-outline" id="periodBtn" onclick="toggleDropdown('periodMenu', this, 'periodChevron')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-400)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="periodLabel">Last 7 Days</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron" id="periodChevron" style="color:var(--gray-400)"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="dropdown-menu filter-dropdown" id="periodMenu">
+        <button class="filter-item active" data-val="Last 7 Days" onclick="selectPeriod(this)">Last 7 Days <span class="check-icon">✓</span></button>
+        <button class="filter-item" data-val="Today" onclick="selectPeriod(this)">Today</button>
+        <button class="filter-item" data-val="Last 30 Days" onclick="selectPeriod(this)">Last 30 Days</button>
+        <button class="filter-item" data-val="Last 3 Months" onclick="selectPeriod(this)">Last 3 Months</button>
+        <button class="filter-item" data-val="Custom Range" onclick="selectPeriod(this)">Custom Range</button>
+      </div>
+    </div>
+
+    <!-- Fleet Type -->
+    <div class="dropdown-wrap">
+      <button class="btn-outline" id="fleetTypeBtn" onclick="toggleDropdown('fleetTypeMenu', this, 'fleetTypeChevron')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-400)"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span id="fleetTypeLabel">All Types</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron" id="fleetTypeChevron" style="color:var(--gray-400)"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="dropdown-menu filter-dropdown-sm" id="fleetTypeMenu" style="min-width:9rem">
+        <button class="filter-item active" data-val="All Types" onclick="selectFleetType(this)">All Types <span class="check-icon">✓</span></button>
+        <button class="filter-item" data-val="Tanker" onclick="selectFleetType(this)">Tanker</button>
+        <button class="filter-item" data-val="Rigid" onclick="selectFleetType(this)">Rigid</button>
+        <button class="filter-item" data-val="Trailer" onclick="selectFleetType(this)">Trailer</button>
+      </div>
+    </div>
+
+    <!-- Active pills -->
+    <div class="filter-pills" id="filterPills"></div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="overview" onclick="switchTab(this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Overview
+      </button>
+      <button class="tab-btn" data-tab="perdriver" onclick="switchTab(this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Per Driver
+      </button>
+      <button class="tab-btn" data-tab="perfleet" onclick="switchTab(this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        Per Fleet
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB: OVERVIEW                           -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-overview">
+
+    <!-- Summary KPI Cards -->
+    <div class="cards-grid" id="kpiCards"></div>
+
+    <!-- Charts -->
+    <div class="cards-grid-2">
+      <div class="chart-card">
+        <h3>Case Incidents</h3>
+        <p id="incidentSubtitle">Incident trend over last 7 days</p>
+        <div class="chart-wrap">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Anomalies per Type</h3>
+        <p>Distribution of detected anomalies</p>
+        <div class="chart-wrap">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB: PER DRIVER                         -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-perdriver">
+    <div class="cards-grid-3" id="driverHighlights"></div>
+    <div class="table-card">
+      <div class="table-card-header">
+        <div>
+          <h3>Driver Performance Table</h3>
+          <p id="driverTableSub">8 drivers · sorted by score</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Report ID</th><th>Driver ID</th><th>Name</th>
+              <th>Fleet</th><th>Score</th><th>Violations</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="driverTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB: PER FLEET                          -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-perfleet">
+    <div class="cards-grid-3" id="fleetHighlights"></div>
+    <div class="table-card">
+      <div class="table-card-header">
+        <div>
+          <h3>Fleet Performance Table</h3>
+          <p>8 vehicles · sorted by efficiency</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fleet ID</th><th>Plate Number</th><th>Type</th>
+              <th>Total Fuel Used</th><th>Avg L/km</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="fleetTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div><!-- /main -->
+
+  <!-- ════════════════════════════════════ -->
+<!-- DRIVER MODAL                         -->
+<!-- ════════════════════════════════════ -->
+<div class="modal-backdrop" id="driverModal" onclick="closeModalOnBackdrop(event,'driverModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="driverModalTitle">Driver Report</h2>
+      <button class="modal-close" onclick="closeModal('driverModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="driverModalBody"></div>
+  </div>
+</div>
+
+<!-- FLEET MODAL -->
+<div class="modal-backdrop" id="fleetModal" onclick="closeModalOnBackdrop(event,'fleetModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="fleetModalTitle">Fleet Report</h2>
+      <button class="modal-close" onclick="closeModal('fleetModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="fleetModalBody"></div>
+  </div>
+</div>
+
+  <script>
+    // ── Sidebar toggle ────────────────────────────────────────────────
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+
+    // ── Nav active state ──────────────────────────────────────────────
+    function setNav(btn, label) {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('breadcrumb-label').textContent =
+        label.charAt(0).toUpperCase() + label.slice(1).replace(/-/g, ' ');
+    }
+
+    // ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+const INCIDENT_DATA = {
+  "Today":         [1,3,2,4,2,5,3,1],
+  "Last 7 Days":   [4,7,5,9,6,3,2],
+  "Last 30 Days":  [12,19,14,22],
+  "Last 3 Months": [48,61,39],
+};
+const INCIDENT_LABELS = {
+  "Today":         ["06:00","08:00","10:00","12:00","14:00","16:00","18:00","20:00"],
+  "Last 7 Days":   ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+  "Last 30 Days":  ["W1","W2","W3","W4"],
+  "Last 3 Months": ["Jan","Feb","Mar"],
+};
+const ANOMALY_DATA   = [23,41,17,29,35,14];
+const ANOMALY_LABELS = ["Fuel Drop","Overspeed","Out of Zone","Overconsumption","Idle Too Long","Hard Braking"];
+const ANOMALY_COLORS = ["#3b82f6","#6366f1","#0ea5e9","#8b5cf6","#06b6d4","#a78bfa"];
+
+const OVERVIEW_STATS = {
+  "Today":         { secScore:87, cases:21,   trips:134,   fuel:1820   },
+  "Last 7 Days":   { secScore:84, cases:96,   trips:912,   fuel:13240  },
+  "Last 30 Days":  { secScore:81, cases:389,  trips:3780,  fuel:52100  },
+  "Last 3 Months": { secScore:79, cases:1147, trips:11200, fuel:158900 },
+  "Custom Range":  { secScore:82, cases:150,  trips:1400,  fuel:19800  },
+};
+
+const DRIVERS = [
+  { id:"RPT-D001", driverId:"DRV-042", name:"Ahmad Fauzi",    fleet:"TRK-001", score:96, violations:1  },
+  { id:"RPT-D002", driverId:"DRV-017", name:"Farhan Malik",   fleet:"TRK-031", score:91, violations:3  },
+  { id:"RPT-D003", driverId:"DRV-038", name:"Budi Santoso",   fleet:"TRK-007", score:85, violations:6  },
+  { id:"RPT-D004", driverId:"DRV-055", name:"Dedi Wahyu",     fleet:"TRK-019", score:79, violations:9  },
+  { id:"RPT-D005", driverId:"DRV-021", name:"Gita Rahayu",    fleet:"TRK-045", score:74, violations:12 },
+  { id:"RPT-D006", driverId:"DRV-009", name:"Citra Lestari",  fleet:"TRK-012", score:68, violations:17 },
+  { id:"RPT-D007", driverId:"DRV-063", name:"Hendra Gunawan", fleet:"TRK-051", score:61, violations:22 },
+  { id:"RPT-D008", driverId:"DRV-031", name:"Eko Prasetyo",   fleet:"TRK-023", score:54, violations:31 },
+];
+
+const FLEETS = [
+  { id:"TRK-031", plate:"B 1234 XYZ", type:"Tanker",  fuelUsed:8420,  avgLkm:0.28, status:"active"   },
+  { id:"TRK-001", plate:"B 5678 ABC", type:"Rigid",   fuelUsed:9180,  avgLkm:0.31, status:"active"   },
+  { id:"TRK-007", plate:"D 9012 DEF", type:"Tanker",  fuelUsed:10340, avgLkm:0.34, status:"idle"     },
+  { id:"TRK-019", plate:"B 3456 GHI", type:"Trailer", fuelUsed:12600, avgLkm:0.38, status:"active"   },
+  { id:"TRK-045", plate:"F 7890 JKL", type:"Rigid",   fuelUsed:13750, avgLkm:0.41, status:"active"   },
+  { id:"TRK-012", plate:"B 2345 MNO", type:"Tanker",  fuelUsed:15200, avgLkm:0.46, status:"alert"    },
+  { id:"TRK-051", plate:"D 6789 PQR", type:"Trailer", fuelUsed:17890, avgLkm:0.52, status:"active"   },
+  { id:"TRK-023", plate:"B 0123 STU", type:"Rigid",   fuelUsed:21340, avgLkm:0.61, status:"critical" },
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let currentPeriod    = "Last 7 Days";
+let currentFleetType = "All Types";
+let lineChartInst    = null;
+let barChartInst     = null;
+
+// ══════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════
+function fmt(n) { return n >= 1000 ? (n/1000).toFixed(1)+"K" : n; }
+
+function scoreColor(score) {
+  if (score >= 90) return { text:"score-emerald", bar:"#10b981" };
+  if (score >= 75) return { text:"score-blue",    bar:"#3b82f6" };
+  if (score >= 60) return { text:"score-amber",   bar:"#f59e0b" };
+  return               { text:"score-red",     bar:"#ef4444" };
+}
+
+function initials(name) {
+  return name.split(" ").map(n=>n[0]).join("").substring(0,2);
+}
+
+function statusBadgeClass(s) {
+  return { active:"badge-emerald", idle:"badge-amber", alert:"badge-orange", critical:"badge-red" }[s] || "badge-gray";
+}
+
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ══════════════════════════════════════════════════════
+//  DROPDOWN / FILTER LOGIC
+// ══════════════════════════════════════════════════════
+function toggleDropdown(menuId, btn, chevronId) {
+  const menu = document.getElementById(menuId);
+  const chev = chevronId ? document.getElementById(chevronId) : null;
+  const isOpen = menu.classList.contains('open');
+  // close all
+  document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(c => c.classList.remove('open'));
+  if (!isOpen) {
+    menu.classList.add('open');
+    if (chev) chev.classList.add('open');
+  }
+}
+
+function closeDropdown(menuId, chevronId) {
+  document.getElementById(menuId).classList.remove('open');
+  if (chevronId) document.getElementById(chevronId).classList.remove('open');
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dropdown-wrap') && !e.target.closest('.btn-primary')) {
+    document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
+    document.querySelectorAll('.chevron').forEach(c => c.classList.remove('open'));
+  }
+});
+
+function selectPeriod(btn) {
+  currentPeriod = btn.dataset.val;
+  document.getElementById('periodLabel').textContent = currentPeriod;
+  document.querySelectorAll('#periodMenu .filter-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === currentPeriod);
+    b.innerHTML = b.dataset.val + (b.dataset.val === currentPeriod ? ' <span class="check-icon">✓</span>' : '');
+  });
+  closeDropdown('periodMenu','periodChevron');
+  renderKPICards();
+  updateCharts();
+  renderPills();
+}
+
+function selectFleetType(btn) {
+  currentFleetType = btn.dataset.val;
+  document.getElementById('fleetTypeLabel').textContent = currentFleetType;
+  document.querySelectorAll('#fleetTypeMenu .filter-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === currentFleetType);
+    b.innerHTML = b.dataset.val + (b.dataset.val === currentFleetType ? ' <span class="check-icon">✓</span>' : '');
+  });
+  closeDropdown('fleetTypeMenu','fleetTypeChevron');
+  renderPills();
+}
+
+function renderPills() {
+  const wrap = document.getElementById('filterPills');
+  wrap.innerHTML = '';
+  if (currentPeriod !== "Last 7 Days") {
+    wrap.innerHTML += `<span class="pill">${currentPeriod}<button onclick="resetPeriod()">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`;
+  }
+  if (currentFleetType !== "All Types") {
+    wrap.innerHTML += `<span class="pill">${currentFleetType}<button onclick="resetFleetType()">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`;
+  }
+}
+
+function resetPeriod() {
+  const btn = document.querySelector('#periodMenu .filter-item[data-val="Last 7 Days"]');
+  if (btn) selectPeriod(btn);
+}
+function resetFleetType() {
+  const btn = document.querySelector('#fleetTypeMenu .filter-item[data-val="All Types"]');
+  if (btn) selectFleetType(btn);
+}
+
+// ══════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════
+function switchTab(btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  // re-render charts after display (needed for canvas sizing)
+  if (btn.dataset.tab === 'overview') {
+    setTimeout(() => { updateCharts(); }, 50);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  OVERVIEW — KPI CARDS
+// ══════════════════════════════════════════════════════
+function renderKPICards() {
+  const stats = OVERVIEW_STATS[currentPeriod] || OVERVIEW_STATS["Last 7 Days"];
+  const cards = [
+    { label:"Avg Security Score", value:stats.secScore, unit:"/100", icon:shieldSVG(),  iconClass:"blue-icon",   trend: stats.secScore>=82 ? "+2.3 vs prior":"−1.1 vs prior", up: stats.secScore>=82 },
+    { label:"Total Cases",        value:fmt(stats.cases),           icon:warnSVG(),    iconClass:"amber-icon",  trend:"Flagged events",    up:false },
+    { label:"Total Trips",        value:fmt(stats.trips),           icon:activitySVG(),iconClass:"emerald-icon",trend:"Completed routes",   up:true  },
+    { label:"Total Fuel Used",    value:fmt(stats.fuel), unit:" L", icon:fuelSVG(),    iconClass:"violet-icon", trend:"Liters consumed",   up:null  },
+  ];
+  const wrap = document.getElementById('kpiCards');
+  wrap.innerHTML = cards.map(c => `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon ${c.iconClass}">${c.icon}</div>
+        ${c.up===true  ? `<svg class="trend-up"  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>` : ''}
+        ${c.up===false ? `<svg class="trend-down" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>` : ''}
+      </div>
+      <div class="card-value">${c.value}${c.unit ? `<span>${c.unit}</span>` : ''}</div>
+      <div class="card-label">${c.label}</div>
+      <div class="card-sub">${c.trend}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  CHARTS
+// ══════════════════════════════════════════════════════
+function updateCharts() {
+  const period = currentPeriod === "Custom Range" ? "Last 7 Days" : currentPeriod;
+  const data   = INCIDENT_DATA[period] || INCIDENT_DATA["Last 7 Days"];
+  const labels = INCIDENT_LABELS[period] || INCIDENT_LABELS["Last 7 Days"];
+
+  document.getElementById('incidentSubtitle').textContent = `Incident trend over ${currentPeriod.toLowerCase()}`;
+
+  // Line Chart
+  if (lineChartInst) lineChartInst.destroy();
+  const lCtx = document.getElementById('lineChart').getContext('2d');
+  lineChartInst = new Chart(lCtx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Incidents',
+        data,
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,.08)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#3b82f6',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1,
+          titleColor: '#94a3b8', bodyColor: '#93c5fd', bodyFont: { weight:'700' },
+          padding: 10,
+        }
+      },
+      scales: {
+        x: { grid: { color:'#f1f5f9' }, ticks: { color:'#94a3b8', font:{size:11} }, border:{display:false} },
+        y: { grid: { color:'#f1f5f9' }, ticks: { color:'#94a3b8', font:{size:11} }, border:{display:false} }
+      }
+    }
+  });
+
+  // Bar Chart
+  if (barChartInst) barChartInst.destroy();
+  const bCtx = document.getElementById('barChart').getContext('2d');
+  barChartInst = new Chart(bCtx, {
+    type: 'bar',
+    data: {
+      labels: ANOMALY_LABELS,
+      datasets: [{
+        label: 'Anomalies',
+        data: ANOMALY_DATA,
+        backgroundColor: ANOMALY_COLORS,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1,
+          titleColor: '#94a3b8', bodyColor: '#93c5fd', bodyFont: { weight:'700' },
+          padding: 10,
+        },
+        datalabels: { display: false } // using manual label below
+      },
+      layout: { padding: { top: 20 } },
+      scales: {
+        x: { grid:{ display:false }, ticks:{ color:'#94a3b8', font:{size:10} }, border:{display:false} },
+        y: { grid:{ color:'#f1f5f9' }, ticks:{ color:'#94a3b8', font:{size:11} }, border:{display:false} }
+      }
+    },
+    plugins: [{
+      id: 'topLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx, data } = chart;
+        chart.getDatasetMeta(0).data.forEach((bar, i) => {
+          ctx.save();
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 11px ' + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = 'center';
+          ctx.fillText(data.datasets[0].data[i], bar.x, bar.y - 6);
+          ctx.restore();
+        });
+      }
+    }]
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  PER DRIVER
+// ══════════════════════════════════════════════════════
+function renderDriverTab() {
+  const sorted = [...DRIVERS].sort((a,b) => b.score - a.score);
+  const best   = sorted[0];
+  const worst  = DRIVERS.reduce((a,b) => b.violations > a.violations ? b : a);
+
+  // Highlight cards
+  document.getElementById('driverHighlights').innerHTML = `
+    <div class="highlight-card hc-green">
+      <div class="hc-tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Best Driver
+      </div>
+      <div class="hc-name">${best.name}</div>
+      <div class="hc-sub">${best.driverId}</div>
+      <div class="hc-metric"><div class="big">${best.score}</div><div class="unit">/ 100 score</div></div>
+    </div>
+    <div class="highlight-card hc-white">
+      <div class="hc-tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Total Drivers
+      </div>
+      <div class="big-num">${DRIVERS.length}</div>
+      <div class="card-sub" style="margin-top:.5rem">Active drivers this period</div>
+    </div>
+    <div class="highlight-card hc-gray">
+      <div class="hc-tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Most Violations
+      </div>
+      <div class="hc-name">${worst.name}</div>
+      <div class="hc-sub">${worst.driverId}</div>
+      <div class="hc-metric"><div class="big">${worst.violations}</div><div class="unit">violations</div></div>
+    </div>`;
+
+  // Table
+  const tbody = document.getElementById('driverTableBody');
+  tbody.innerHTML = sorted.map((d, i) => {
+    const c = scoreColor(d.score);
+    const violClass = d.violations > 20 ? 'badge viol-high' : d.violations > 10 ? 'badge viol-mid' : 'badge viol-low';
+    return `<tr>
+      <td class="mono" style="color:var(--gray-400);font-size:.75rem">${d.id}</td>
+      <td class="mono" style="color:var(--gray-600);font-size:.75rem">${d.driverId}</td>
+      <td>
+        <div class="driver-cell">
+          <div class="avatar">${initials(d.name)}</div>
+          <span style="font-weight:500;color:var(--gray-800)">${d.name}</span>
+          ${i===0 ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>` : ''}
+        </div>
+      </td>
+      <td class="mono" style="color:var(--gray-600);font-size:.75rem">${d.fleet}</td>
+      <td>
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-bg mini-bar-w16"><div class="mini-bar-fill" style="width:${d.score}%;background:${c.bar}"></div></div>
+          <span class="${c.text}" style="font-weight:700;font-size:.875rem">${d.score}</span>
+        </div>
+      </td>
+      <td><span class="${violClass}">${d.violations}</span></td>
+      <td><button class="btn-ghost" onclick="openDriverModal(${DRIVERS.indexOf(d)})">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Detail</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openDriverModal(idx) {
+  const d = DRIVERS[idx];
+  const c = scoreColor(d.score);
+  document.getElementById('driverModalTitle').textContent = `Driver Report — ${d.name}`;
+  const breakdown = [
+    { label:"Speed Compliance",  score: Math.min(100, d.score+4) },
+    { label:"Fuel Efficiency",   score: Math.max(40,  d.score-8) },
+    { label:"Route Adherence",   score: Math.min(100, d.score+2) },
+    { label:"Idle Time",         score: Math.max(40,  d.score-5) },
+    { label:"Safety Events",     score: Math.max(30,  d.score-15) },
+  ];
+  document.getElementById('driverModalBody').innerHTML = `
+    <div class="modal-profile">
+      <div class="avatar-lg">${initials(d.name)}</div>
+      <div class="modal-profile-info">
+        <div class="name">${d.name}</div>
+        <div class="sub">${d.driverId} · Fleet ${d.fleet}</div>
+      </div>
+      <div class="modal-score ${c.text}">${d.score}<span>/100</span></div>
+    </div>
+    <div>
+      <div class="section-title">Performance Breakdown</div>
+      ${breakdown.map(b => {
+        const bc = scoreColor(b.score);
+        return `<div class="breakdown-row">
+          <div class="breakdown-labels">
+            <span>${b.label}</span>
+            <span class="${bc.text}" style="font-weight:700">${b.score}</span>
+          </div>
+          <div class="mini-bar-bg" style="width:100%;height:6px">
+            <div class="mini-bar-fill" style="width:${b.score}%;background:${bc.bar}"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="alert-row ${d.violations > 15 ? 'crit' : 'warn'}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${d.violations>15?'#ef4444':'#f59e0b'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>${d.violations} violations recorded this period</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" style="flex:1" onclick="closeModal('driverModal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View Trip History
+      </button>
+      <button class="btn-outline" onclick="closeModal('driverModal')">Close</button>
+    </div>`;
+  document.getElementById('driverModal').classList.add('open');
+}
+
+// ══════════════════════════════════════════════════════
+//  PER FLEET
+// ══════════════════════════════════════════════════════
+function renderFleetTab() {
+  const sorted = [...FLEETS].sort((a,b) => a.avgLkm - b.avgLkm);
+  const mostEfficient = sorted[0];
+  const mostFuel = FLEETS.reduce((a,b) => b.fuelUsed > a.fuelUsed ? b : a);
+
+  document.getElementById('fleetHighlights').innerHTML = `
+    <div class="highlight-card hc-blue">
+      <div class="hc-tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Most Efficient
+      </div>
+      <div class="hc-name">${mostEfficient.id}</div>
+      <div class="hc-sub">${mostEfficient.plate}</div>
+      <div class="hc-metric"><div class="big">${mostEfficient.avgLkm}</div><div class="unit">L / km</div></div>
+    </div>
+    <div class="highlight-card hc-white">
+      <div class="hc-tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        Total Fleet
+      </div>
+      <div class="big-num">${FLEETS.length}</div>
+      <div class="card-sub" style="margin-top:.5rem">Registered vehicles</div>
+    </div>
+    <div class="highlight-card hc-red">
+      <div class="hc-tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 22 7 2 7"/></svg>
+        Most Fuel Used
+      </div>
+      <div class="hc-name">${mostFuel.id}</div>
+      <div class="hc-sub">${mostFuel.plate}</div>
+      <div class="hc-metric"><div class="big">${(mostFuel.fuelUsed/1000).toFixed(1)}K</div><div class="unit">liters</div></div>
+    </div>`;
+
+  const tbody = document.getElementById('fleetTableBody');
+  tbody.innerHTML = sorted.map((f, i) => {
+    const lkmClass = f.avgLkm < 0.35 ? 'score-emerald' : f.avgLkm < 0.45 ? 'score-blue' : 'score-red';
+    const badgeClass = statusBadgeClass(f.status);
+    return `<tr>
+      <td style="font-family:monospace;font-weight:600;color:var(--gray-800)">
+        ${f.id}
+        ${i===0 ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>` : ''}
+      </td>
+      <td class="mono" style="color:var(--gray-500);font-size:.75rem">${f.plate}</td>
+      <td><span class="badge-gray-sm">${f.type}</span></td>
+      <td>
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-bg mini-bar-w20"><div class="mini-bar-fill" style="width:${(f.fuelUsed/22000)*100}%;background:linear-gradient(to right,#60a5fa,#2563eb)"></div></div>
+          <span style="font-size:.875rem;font-weight:500;color:var(--gray-700)">${f.fuelUsed.toLocaleString()} L</span>
+        </div>
+      </td>
+      <td><span class="${lkmClass}" style="font-weight:700">${f.avgLkm}</span></td>
+      <td><span class="badge ${badgeClass}">${capitalize(f.status)}</span></td>
+      <td><button class="btn-ghost" onclick="openFleetModal(${FLEETS.indexOf(f)})">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Detail</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openFleetModal(idx) {
+  const f = FLEETS[idx];
+  const effScore = Math.round(Math.max(10, 100 - (f.avgLkm - 0.28) * 200));
+  const effLabel = f.avgLkm < 0.35 ? 'Excellent' : f.avgLkm < 0.45 ? 'Average' : 'Poor';
+  const effBar   = f.avgLkm < 0.35 ? '#10b981' : f.avgLkm < 0.45 ? '#3b82f6' : '#ef4444';
+  const badgeCls = statusBadgeClass(f.status);
+  const lkmCls   = f.avgLkm < 0.35 ? '#059669' : f.avgLkm < 0.45 ? '#2563eb' : '#dc2626';
+
+  document.getElementById('fleetModalTitle').textContent = `Fleet Report — ${f.id}`;
+  document.getElementById('fleetModalBody').innerHTML = `
+    <div class="modal-profile">
+      <div class="truck-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div class="modal-profile-info">
+        <div class="name" style="font-size:1.125rem">${f.id}</div>
+        <div class="sub">${f.plate} · ${f.type}</div>
+      </div>
+      <span class="badge ${badgeCls}" style="font-size:.75rem;padding:4px 12px">${capitalize(f.status)}</span>
+    </div>
+    <div class="modal-meta-grid">
+      <div class="meta-cell"><div class="meta-label">Total Fuel Used</div><div class="meta-value">${f.fuelUsed.toLocaleString()} L</div></div>
+      <div class="meta-cell"><div class="meta-label">Avg Consumption</div><div class="meta-value" style="color:${lkmCls}">${f.avgLkm} L/km</div></div>
+      <div class="meta-cell"><div class="meta-label">Efficiency Rating</div><div class="meta-value">${effLabel}</div></div>
+      <div class="meta-cell"><div class="meta-label">Fleet Type</div><div class="meta-value">${f.type}</div></div>
+      <div class="meta-cell"><div class="meta-label">Plate Number</div><div class="meta-value mono">${f.plate}</div></div>
+      <div class="meta-cell"><div class="meta-label">Current Status</div><div class="meta-value">${capitalize(f.status)}</div></div>
+    </div>
+    <div>
+      <div class="breakdown-labels" style="margin-bottom:6px">
+        <span style="font-size:.875rem;font-weight:600;color:var(--gray-700)">Fuel Efficiency Score</span>
+        <span style="font-weight:700;color:#2563eb">${effScore}%</span>
+      </div>
+      <div style="height:8px;background:var(--gray-100);border-radius:9999px;overflow:hidden">
+        <div style="height:100%;border-radius:9999px;background:linear-gradient(to right,#60a5fa,#2563eb);width:${effScore}%"></div>
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center" onclick="closeModal('fleetModal')">Close</button>`;
+  document.getElementById('fleetModal').classList.add('open');
+}
+
+// ══════════════════════════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOnBackdrop(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+// ══════════════════════════════════════════════════════
+//  INLINE SVG ICONS
+// ══════════════════════════════════════════════════════
+function shieldSVG()   { return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`; }
+function warnSVG()     { return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`; }
+function activitySVG() { return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`; }
+function fuelSVG()     { return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 22 7 2 7"/></svg>`; }
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+renderKPICards();
+updateCharts();
+renderDriverTab();
+renderFleetTab();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DieselTrack — Admin Dashboard</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    
+  :root {
+    --bg:        #f4f6fa;
+    --bg1:       #ffffff;
+    --bg2:       #ffffff;
+    --bg3:       #f8f9fc;
+    --border:    rgba(209,218,235,0.8);
+    --border2:   #dde3ef;
+    --text:      #111827;
+    --text2:     #4b5563;
+    --text3:     #9ca3af;
+    --blue:      #2563eb;
+    --blue-dim:  rgba(37,99,235,0.08);
+    --blue-bdr:  rgba(37,99,235,0.2);
+    --red:       #dc2626;
+    --red-dim:   rgba(220,38,38,0.06);
+    --red-bdr:   rgba(220,38,38,0.2);
+    --amber:     #d97706;
+    --green:     #16a34a;
+    --slate:     #64748b;
+    --radius:    12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow:    0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 40px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: #f8fafc;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      color: #111827;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 4px;
+    }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      transition: width 0.3s ease;
+      overflow: hidden;
+    }
+
+    #sidebar.collapsed {
+      width: 64px;
+      min-width: 64px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #2563eb;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-text .title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .logo-text .sub {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .sidebar-toggle {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      color: #9ca3af;
+      display: flex;
+    }
+
+    .sidebar-toggle:hover {
+      background: #f3f4f6;
+    }
+
+    .role-badge {
+      margin: 12px 16px;
+      padding: 6px 8px;
+      background: #eff6ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .role-badge span {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+    .role-badge .sub {
+      margin-left: auto;
+      font-size: 11px;
+      color: #93c5fd;
+    }
+
+    nav {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4b5563;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .nav-item.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .nav-item.active svg {
+      color: #fff;
+    }
+
+    .nav-item svg {
+      flex-shrink: 0;
+      color: #9ca3af;
+    }
+
+    .nav-item.active svg {
+      color: #fff !important;
+    }
+
+    .nav-item:hover svg {
+      color: #6b7280;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .nav-children {
+      padding-left: 16px;
+    }
+
+    .nav-child {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      transition: background 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-child:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .sidebar-user {
+      padding: 12px;
+      border-top: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .user-row:hover {
+      background: #f9fafb;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-info .name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .user-info .role {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    #sidebar.collapsed .logo-text,
+    #sidebar.collapsed .role-badge,
+    #sidebar.collapsed .nav-label,
+    #sidebar.collapsed .nav-badge,
+    #sidebar.collapsed .nav-children,
+    #sidebar.collapsed .user-info,
+    #sidebar.collapsed .nav-chevron {
+      display: none;
+    }
+
+    #sidebar.collapsed .user-row {
+      justify-content: center;
+    }
+
+    #sidebar.collapsed .sidebar-logo {
+      justify-content: center;
+    }
+
+    #sidebar.collapsed .sidebar-toggle {
+      margin-left: 0;
+    }
+    .sidebar-logout {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+.btn-logout {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 10px; border-radius: var(--radius-sm);
+  background: #ef4444; color: #fff; font-size: 13.5px; font-weight: 600;
+  border: none; cursor: pointer; transition: background .15s; font-family: inherit;
+}
+.btn-logout:hover { background: #dc2626; }
+.btn-logout svg { width: 16px; height: 16px; }
+
+
+    /* ── Main ── */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Top Bar ── */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+      position: sticky;
+      top: 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .breadcrumb .current {
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sys-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .sys-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .notif-wrap {
+      position: relative;
+      cursor: pointer;
+      display: flex;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      background: #ef4444;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+    }
+   
+  /* ── Layout ── */
+  .page { max-width: 1400px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Header ── */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .page-title-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .page-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  }
+  .page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; color: var(--text); }
+  .page-subtitle { font-size: 12px; color: var(--text3); }
+
+  /* ── Alert Info ── */
+  .alert-info {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius);
+  }
+  .alert-info svg { flex-shrink: 0; margin-top: 2px; color: var(--blue); }
+  .alert-info-text { font-size: 12px; color: #3b82f6; line-height: 1.6; }
+  .alert-info-text strong { color: #1d4ed8; font-weight: 600; }
+  .hl-blue  { color: #2563eb; font-weight: 600; }
+  .hl-amber { color: #d97706; font-weight: 600; }
+  .hl-red   { color: #dc2626; font-weight: 600; }
+
+  /* ── Toolbar ── */
+  .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; max-width: 300px; min-width: 180px; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
+  .search-input {
+    width: 100%; background: var(--bg1); border: 1px solid var(--border2);
+    color: var(--text); font-family: inherit; font-size: 13px; border-radius: var(--radius);
+    padding: 9px 36px 9px 34px; outline: none; transition: border-color .15s, box-shadow .15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .search-clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text3); cursor: pointer; padding: 2px; display: none; }
+  .search-clear:hover { color: var(--text); }
+
+  .filter-wrap { display: flex; align-items: center; gap: 8px; }
+  .filter-wrap svg { color: var(--text3); }
+  .select-wrap { position: relative; }
+  .filter-select {
+    appearance: none; background: var(--bg1); border: 1px solid var(--border2);
+    color: var(--text2); font-family: inherit; font-size: 13px; border-radius: var(--radius);
+    padding: 9px 32px 9px 12px; outline: none; cursor: pointer; transition: border-color .15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .filter-select:focus, .filter-select:hover { border-color: #93c5fd; }
+  .select-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text3); }
+
+  .toolbar-count { margin-left: auto; font-size: 12px; color: var(--text3); white-space: nowrap; }
+  .toolbar-count span { color: var(--text2); font-weight: 600; }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: var(--bg1); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid #f1f5f9; background: #f8fafc; }
+  th {
+    text-align: left; font-size: 11px; font-weight: 600;
+    color: var(--text3); text-transform: uppercase; letter-spacing: .07em;
+    padding: 12px 20px; white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid #f1f5f9; transition: background .12s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover .row-actions { opacity: 1; }
+  tbody tr.violated { background: #fff5f5; }
+  tbody tr.violated:hover { background: #fee2e2; }
+  tbody tr:not(.violated):hover { background: #f8faff; }
+  td { padding: 14px 20px; vertical-align: middle; }
+
+  .fleet-cell { display: flex; align-items: center; gap: 10px; }
+  .fleet-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+  }
+  .fleet-icon.violated { background: #fee2e2; border-color: #fecaca; }
+  .fleet-icon svg { color: #64748b; }
+  .fleet-icon.violated svg { color: #ef4444; }
+  .fleet-id { font-size: 13px; font-weight: 600; color: var(--text); }
+  .rule-id  { font-size: 11px; color: var(--text3); }
+
+  .driver-cell { display: flex; align-items: center; gap: 6px; }
+  .driver-cell svg { color: #cbd5e1; flex-shrink: 0; }
+  .driver-cell span { font-size: 13px; color: var(--text2); }
+
+  .hours-cell { display: flex; align-items: center; gap: 6px; }
+  .hours-cell svg { color: #93c5fd; flex-shrink: 0; }
+  .hours-cell span { font-size: 13px; color: var(--text2); font-family: 'JetBrains Mono', monospace; }
+
+  .days-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+  .day-pill {
+    font-size: 11px; padding: 2px 7px; border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace; border: 1px solid transparent;
+  }
+  .day-pill.on  { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+  .day-pill.off { color: #d1d5db; border-color: #f1f5f9; background: #fafafa; }
+
+  .row-actions { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .action-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 6px; border-radius: 8px; transition: background .15s, color .15s;
+    color: #cbd5e1;
+  }
+  .action-btn:hover.edit    { color: var(--blue);  background: #dbeafe; }
+  .action-btn:hover.deact   { color: var(--amber); background: #fef3c7; }
+  .action-btn:hover.del     { color: var(--red);   background: #fee2e2;  }
+  .action-btn:disabled { opacity: .3; cursor: not-allowed; }
+  .action-btn:disabled:hover { background: none !important; color: #cbd5e1 !important; }
+
+  .empty-state { text-align: center; padding: 56px 20px; color: #d1d5db; }
+  .empty-state svg { margin: 0 auto 8px; opacity: .4; }
+  .empty-state p { font-size: 13px; color: var(--text3); }
+
+  /* ── Footer ── */
+  .page-footer { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff; border: none; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 10px 18px; border-radius: var(--radius);
+    transition: all .15s; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); box-shadow: 0 6px 18px rgba(37,99,235,0.4); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--bg1); border: 1px solid var(--border2); color: var(--text2);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    padding: 8px 16px; border-radius: var(--radius);
+    cursor: pointer; transition: all .15s; box-shadow: var(--shadow-sm);
+  }
+  .btn-secondary:hover { border-color: #93c5fd; color: var(--blue); }
+
+  /* ── Modal Overlay ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(15,23,42,0.45); backdrop-filter: blur(6px);
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    position: relative; background: var(--bg1);
+    border: 1px solid var(--border); border-radius: 20px;
+    width: 100%; max-width: 520px; max-height: 92vh;
+    overflow-y: auto; box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column;
+  }
+  .modal-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 20px 24px; border-bottom: 1px solid #f1f5f9;
+    position: sticky; top: 0; background: var(--bg1); z-index: 5;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; color: var(--text); }
+  .modal-subtitle { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .modal-close { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 8px; color: #cbd5e1; transition: background .15s, color .15s; }
+  .modal-close:hover { background: #f1f5f9; color: var(--text2); }
+
+  /* ── Step Bar ── */
+  .step-bar { display: flex; align-items: center; padding: 20px 24px 16px; }
+  .step-item { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+  .step-circle {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid #e2e8f0; background: #f8fafc; transition: all .2s;
+  }
+  .step-circle svg { color: #cbd5e1; }
+  .step-circle.active { border-color: var(--blue); background: #eff6ff; }
+  .step-circle.active svg { color: var(--blue); }
+  .step-circle.done { border-color: var(--blue); background: var(--blue); }
+  .step-circle.done svg { color: #fff; }
+  .step-label { font-size: 11px; font-weight: 600; color: #cbd5e1; white-space: nowrap; }
+  .step-label.active { color: var(--blue); }
+  .step-label.done   { color: var(--text3); }
+  .step-line { flex: 1; height: 2px; background: #e2e8f0; margin: 0 8px; margin-bottom: 16px; border-radius: 2px; transition: background .2s; }
+  .step-line.done { background: var(--blue); }
+
+  /* ── Modal Alert ── */
+  .modal-alert {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin: 0 24px 16px; padding: 12px 14px;
+    background: #fffbeb; border: 1px solid #fde68a;
+    border-radius: var(--radius); font-size: 12px; color: #92400e; line-height: 1.6;
+  }
+  .modal-alert svg { color: var(--amber); flex-shrink: 0; margin-top: 1px; }
+  .modal-alert .hl-amber { color: #b45309; }
+
+  /* ── Modal Body ── */
+  .modal-body { padding: 0 24px 8px; flex: 1; }
+  .step-content { display: none; }
+  .step-content.active { display: block; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .field-label .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .field-input, .field-select {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text); font-family: inherit; font-size: 13px; border-radius: var(--radius-sm);
+    padding: 10px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .field-input::placeholder { color: var(--text3); }
+  .field-input:focus, .field-select:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+  .field-select { appearance: none; cursor: pointer; padding-right: 32px; }
+  .field-select-wrap { position: relative; }
+  .field-select-wrap .select-arrow { right: 10px; }
+  .field-error { font-size: 11px; color: var(--red); margin-top: 4px; display: none; }
+  .field-error.show { display: block; }
+  .field-input.error, .field-select.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.08); }
+
+  .time-row { display: flex; align-items: center; gap: 8px; }
+  .time-row .field-input { flex: 1; }
+  .time-sep { color: var(--text3); font-size: 13px; flex-shrink: 0; }
+
+  .days-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .day-btn {
+    padding: 8px 4px; font-size: 12px; font-weight: 700;
+    border-radius: var(--radius-sm); border: 1px solid var(--border2);
+    background: var(--bg3); color: #cbd5e1; cursor: pointer; transition: all .15s;
+    font-family: inherit;
+  }
+  .day-btn.on { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+  .day-btn:not(.on):hover { border-color: #93c5fd; color: var(--text2); background: #f8faff; }
+  .quick-links { display: flex; gap: 8px; margin-top: 8px; font-size: 12px; }
+  .quick-link { background: none; border: none; color: var(--blue); cursor: pointer; text-decoration: none; font-family: inherit; }
+  .quick-link:hover { text-decoration: underline; }
+  .quick-sep { color: #e2e8f0; }
+
+  .section-label {
+    font-size: 11px; font-weight: 700; color: var(--text3);
+    text-transform: uppercase; letter-spacing: .08em;
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+
+  /* ── Mini Map ── */
+  .mini-map {
+    width: 100%; height: 260px; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--border2); cursor: crosshair; position: relative;
+    background: linear-gradient(160deg, #dbeafe 0%, #e0f2fe 50%, #eff6ff 100%);
+    user-select: none;
+  }
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .map-hint {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; text-align: center;
+  }
+  .map-hint-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .map-hint svg { color: #93c5fd; }
+  .map-hint p { font-size: 12px; color: #60a5fa; }
+  .map-hint-bottom {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .map-hint-bottom span {
+    font-size: 12px; color: var(--text2); background: rgba(255,255,255,0.85);
+    padding: 4px 10px; border-radius: 8px; border: 1px solid #e2e8f0;
+  }
+  .map-pin {
+    position: absolute; transform: translate(-50%, -100%);
+    display: flex; flex-direction: column; align-items: center; cursor: grab; z-index: 10;
+  }
+  .map-pin:active { cursor: grabbing; }
+  .map-pin-label {
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 6px; color: #fff; margin-bottom: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15); white-space: nowrap;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+  .map-pin-label.start { background: #16a34a; }
+  .map-pin-label.end   { background: #dc2626; }
+  .map-pin-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+  .map-pin-dot.start { background: #16a34a; }
+  .map-pin-dot.end   { background: #dc2626; }
+
+  .coord-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .coord-input {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text); font-size: 12px; font-family: 'JetBrains Mono', monospace;
+    border-radius: var(--radius-sm); padding: 8px 10px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .coord-input::placeholder { color: var(--text3); }
+  .coord-input:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+  .map-clear-row { display: flex; gap: 8px; margin-top: 6px; font-size: 12px; }
+  .map-clear { background: none; border: none; color: var(--text3); cursor: pointer; font-family: inherit; }
+  .map-clear:hover { color: var(--red); }
+
+  /* ── Estimation Box ── */
+  .estimation-box {
+    margin-top: 12px; padding: 14px; border-radius: var(--radius);
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    display: none;
+  }
+  .estimation-box.show { display: block; }
+  .estimation-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #2563eb; margin-bottom: 12px; }
+  .estimation-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .estimation-card {
+    text-align: center; padding: 10px 8px; background: #fff;
+    border-radius: 8px; border: 1px solid #dbeafe;
+    box-shadow: var(--shadow-sm);
+  }
+  .estimation-card svg { color: var(--blue); margin: 0 auto 6px; display: block; }
+  .estimation-value { font-size: 12px; font-weight: 700; color: var(--text); }
+  .estimation-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .estimation-note { font-size: 11px; color: #93c5fd; margin-top: 8px; }
+
+  /* ── Modal Footer ── */
+  .modal-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 24px; border-top: 1px solid #f1f5f9;
+    position: sticky; bottom: 0; background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(4px);
+  }
+
+  /* ── Confirm Dialog ── */
+  .confirm-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(15,23,42,0.4); backdrop-filter: blur(4px);
+  }
+  .confirm-overlay.hidden { display: none; }
+  .confirm-box {
+    background: var(--bg1); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; width: 320px; box-shadow: var(--shadow-lg);
+  }
+  .confirm-box svg { color: var(--red); margin-bottom: 12px; }
+  .confirm-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .confirm-msg { font-size: 12px; color: var(--text2); margin-bottom: 20px; line-height: 1.5; }
+  .confirm-btns { display: flex; gap: 12px; }
+  .btn-danger { flex: 1; padding: 8px; font-size: 13px; font-weight: 600; background: var(--red); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; transition: background .15s; font-family: inherit; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-cancel { flex: 1; padding: 8px; font-size: 13px; background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); border-radius: var(--radius-sm); cursor: pointer; transition: all .15s; font-family: inherit; }
+  .btn-cancel:hover { background: #f1f5f9; border-color: #cbd5e1; }
+
+  svg { display: inline-block; vertical-align: middle; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+  <aside id="sidebar">
+
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3" />
+          <rect x="9" y="11" width="14" height="10" rx="2" />
+          <circle cx="12" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="title">DieselTrack</div>
+        <div class="sub">Fleet Management</div>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav>
+      <a href="dashboard.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'dashboard')">
+
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect width="7" height="9" x="3" y="3" rx="1" />
+            <rect width="7" height="5" x="14" y="3" rx="1" />
+            <rect width="7" height="9" x="14" y="12" rx="1" />
+            <rect width="7" height="5" x="3" y="16" rx="1" />
+          </svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+      </a>
+      <a href="liveMap.html" style="text-decoration:none">
+
+        <button class="nav-item" onclick="setNav(this,'livemap')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path
+              d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+            <path d="M15 5.764v15M9 3.236v15" />
+          </svg>
+          <span class="nav-label">Live Maps</span>
+        </button>
+      </a>
+      <a href="fleetOperation.html" style="text-decoration:none">
+        <button class="nav-item active" onclick="setNav(this,'history')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span class="nav-label">Fleet Operation</span>
+        </button>
+      </a>
+      <a href="operationHistory.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'history')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span class="nav-label">Operation History</span>
+        </button>
+      </a>
+      <a href="refuelingAnalytics.html" style="text-decoration:none">
+        <button class="nav-item" onclick="toggleRefueling()">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18" />
+            <path d="M3 22h12" />
+            <path d="M7 10h4" />
+          </svg>
+          <span class="nav-label">Refueling Analytics</span>
+        </button>
+      </a>
+      <a href="alerts.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'alerts')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <span class="nav-label">Alerts</span>
+        </button>
+      </a>
+      <a href="fuelLimitApproval.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'approval')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <path d="m9 11 3 3L22 4" />
+          </svg>
+          <span class="nav-label">Fuel Limit Approval</span>
+        </button>
+      </a>
+      <a href="reports.html" style="text-decoration:none">
+        <button class="nav-item" onclick="setNav(this,'reports')">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <line x1="18" x2="18" y1="20" y2="10" />
+            <line x1="12" x2="12" y1="20" y2="4" />
+            <line x1="6" x2="6" y1="20" y2="14" />
+          </svg>
+          <span class="nav-label">Reports</span>
+        </button></a>
+    </nav>
+
+    <div class="sidebar-logout">
+    <button class="btn-logout">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+  </aside>
+
+  <!-- ── Main ───────────────────────────────────────────────────────── -->
+  <div id="main">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>DieselTrack</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span class="current" id="breadcrumb-label">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="sys-status">
+          <div class="sys-dot"></div>
+          <span>All systems operational</span>
+        </div>
+        <div class="notif-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <div class="notif-badge">8</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-title-wrap">
+        <div class="page-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h1 class="page-title">Fleet Operation</h1>
+      </div>
+      <p class="page-subtitle">Centralized vehicle constraint configuration and enforcement monitoring</p>
+    </div>
+    <button class="btn-primary" onclick="openModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Operation
+    </button>
+  </div>
+
+  <!-- Alert Info -->
+  <div class="alert-info">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div class="alert-info-text">
+      <strong>Automatic Alert Triggers:</strong>
+      Rules defined here are monitored in real-time. Violations automatically create alerts for
+      <span class="hl-blue">Out of Zone</span>,
+      <span class="hl-amber">Sudden Drop</span>, and
+      <span class="hl-red">Overconsumption</span> events and update the rule status to Violated.
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" class="search-input" placeholder="Search Fleet ID or Driver…" oninput="onSearch(this)" />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="filter-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <div class="select-wrap">
+        <select class="filter-select" id="statusFilter" onchange="renderTable()">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="violated">Violated</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <svg class="select-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="toolbar-count" id="toolbarCount"></div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table id="rulesTable">
+        <thead>
+          <tr>
+            <th>Fleet ID</th>
+            <th>Driver ID</th>
+            <th>Op. Hours</th>
+            <th>Op. Days</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="page-footer">
+    <span>Last synced: Just now</span>
+    <span id="footerCount"></span>
+  </div>
+
+</div>
+  </div><!-- /main -->
+
+  <!-- ═══ Add/Edit Modal ═══ -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">Add Operation</div>
+        <div class="modal-subtitle">Configure vehicle constraint and operational boundaries</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Step Bar -->
+    <div class="step-bar">
+      <div class="step-item">
+        <div class="step-circle" id="step-circle-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="step-label" id="step-label-0">Assign Fleet</div>
+      </div>
+      <div class="step-line" id="step-line-0"></div>
+      <div class="step-item">
+        <div class="step-circle" id="step-circle-1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="step-label" id="step-label-1">Operation Rules</div>
+      </div>
+      <div class="step-line" id="step-line-1"></div>
+      <div class="step-item">
+        <div class="step-circle" id="step-circle-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="step-label" id="step-label-2">Destination</div>
+      </div>
+    </div>
+
+    <!-- Modal Alert -->
+    <div class="modal-alert">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Rules auto-trigger: <span class="hl-amber">Out of Zone</span>, <span class="hl-amber">Sudden Drop</span>, and <span class="hl-amber">Overconsumption</span> alerts in real-time.
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+
+      <!-- Step 0: Assign Fleet -->
+      <div class="step-content active" id="step-0">
+        <div class="section-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Assign Fleet &amp; Driver
+        </div>
+        <div class="field-group">
+          <label class="field-label">Fleet ID *</label>
+          <div class="field-select-wrap">
+            <select class="field-select" id="f-fleetId" onchange="onFleetChange(this.value)">
+              <option value="">Select Fleet…</option>
+              <option value="TRK-001">TRK-001 (truck)</option>
+              <option value="CAR-005">CAR-005 (car)</option>
+              <option value="TRK-012">TRK-012 (truck)</option>
+              <option value="MTR-017">MTR-017 (motorcycle)</option>
+              <option value="BUS-023">BUS-023 (bus)</option>
+              <option value="TRK-031">TRK-031 (truck)</option>
+              <option value="CAR-044">CAR-044 (car)</option>
+              <option value="MTR-051">MTR-051 (motorcycle)</option>
+              <option value="BUS-058">BUS-058 (bus)</option>
+            </select>
+            <svg class="select-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="field-error" id="err-fleetId">Fleet ID is required</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Driver *</label>
+          <input class="field-input" id="f-driverId" placeholder="Auto-filled from fleet…" />
+          <div class="field-error" id="err-driverId">Driver is required</div>
+        </div>
+      </div>
+
+      <!-- Step 1: Operation Rules -->
+      <div class="step-content" id="step-1">
+        <div class="section-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Schedule &amp; Rules
+        </div>
+        <div class="field-group">
+          <label class="field-label">Operational Hours</label>
+          <div class="time-row">
+            <input class="field-input" type="time" id="f-opStart" value="06:00" />
+            <span class="time-sep">–</span>
+            <input class="field-input" type="time" id="f-opEnd" value="22:00" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Operational Days *</label>
+          <div class="days-grid" id="daysGrid">
+            <button class="day-btn on" data-day="Mon" onclick="toggleDay(this)">Mon</button>
+            <button class="day-btn on" data-day="Tue" onclick="toggleDay(this)">Tue</button>
+            <button class="day-btn on" data-day="Wed" onclick="toggleDay(this)">Wed</button>
+            <button class="day-btn on" data-day="Thu" onclick="toggleDay(this)">Thu</button>
+            <button class="day-btn on" data-day="Fri" onclick="toggleDay(this)">Fri</button>
+            <button class="day-btn"    data-day="Sat" onclick="toggleDay(this)">Sat</button>
+            <button class="day-btn"    data-day="Sun" onclick="toggleDay(this)">Sun</button>
+          </div>
+          <div class="field-error" id="err-opDays">Select at least one day</div>
+          <div class="quick-links">
+            <button class="quick-link" onclick="setDays(['Mon','Tue','Wed','Thu','Fri'])">Weekdays</button>
+            <span class="quick-sep">·</span>
+            <button class="quick-link" onclick="setDays(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])">All week</button>
+            <span class="quick-sep">·</span>
+            <button class="quick-link" style="color:#cbd5e1" onclick="setDays([])">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Destination -->
+      <div class="step-content" id="step-2">
+        <div class="section-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Destination &amp; Geofencing
+        </div>
+
+        <!-- Mini Map -->
+        <div class="mini-map" id="miniMap" onclick="onMapClick(event)" onmousemove="onMapMouseMove(event)" onmouseup="onMapMouseUp()" onmouseleave="onMapMouseUp()">
+          <!-- Grid SVG -->
+          <svg class="map-svg" style="opacity:.15">
+            <defs>
+              <pattern id="mapgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#60a5fa" stroke-width="0.5"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#mapgrid)"/>
+          </svg>
+          <!-- Roads -->
+          <svg class="map-svg" style="opacity:.35">
+            <path d="M 0 45% Q 30% 40% 60% 48% T 100% 44%" stroke="#bfdbfe" stroke-width="2.5" fill="none"/>
+            <path d="M 0 65% Q 40% 60% 70% 66% T 100% 62%" stroke="#bfdbfe" stroke-width="2" fill="none"/>
+            <path d="M 25% 0 Q 28% 50% 22% 100%" stroke="#bfdbfe" stroke-width="2" fill="none"/>
+            <path d="M 65% 0 Q 62% 50% 68% 100%" stroke="#bfdbfe" stroke-width="2" fill="none"/>
+            <path d="M 0 45% Q 30% 40% 60% 48% T 100% 44%" stroke="#93c5fd" stroke-width="1" fill="none" stroke-dasharray="8 5" opacity="0.5"/>
+          </svg>
+          <!-- City blobs -->
+          <svg class="map-svg">
+            <circle cx="28%" cy="38%" r="5%" fill="#bfdbfe" opacity="0.4"/>
+            <circle cx="65%" cy="42%" r="6%" fill="#bfdbfe" opacity="0.4"/>
+            <circle cx="45%" cy="65%" r="4%" fill="#bfdbfe" opacity="0.4"/>
+            <circle cx="15%" cy="62%" r="3.5%" fill="#bfdbfe" opacity="0.4"/>
+            <circle cx="82%" cy="55%" r="4.5%" fill="#bfdbfe" opacity="0.4"/>
+          </svg>
+          <!-- Route line SVG -->
+          <svg class="map-svg" id="routeLine" style="display:none">
+            <line id="routeLineEl" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 4" opacity="0.8"/>
+          </svg>
+          <!-- Start pin -->
+          <div class="map-pin" id="startPin" style="display:none" onmousedown="onPinMouseDown(event,'start')">
+            <div class="map-pin-label start">Start</div>
+            <div class="map-pin-dot start"></div>
+          </div>
+          <!-- End pin -->
+          <div class="map-pin" id="endPin" style="display:none" onmousedown="onPinMouseDown(event,'end')">
+            <div class="map-pin-label end">End</div>
+            <div class="map-pin-dot end"></div>
+          </div>
+          <!-- Hint -->
+          <div class="map-hint" id="mapHintCenter">
+            <div class="map-hint-inner">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <p>Click to set Start Point</p>
+            </div>
+          </div>
+          <div class="map-hint-bottom" id="mapHintBottom" style="display:none">
+            <span>Click to set End Point</span>
+          </div>
+        </div>
+
+        <!-- Coord inputs -->
+        <div class="coord-row">
+          <div>
+            <label class="field-label"><span class="dot" style="background:#16a34a"></span> Start Point</label>
+            <input class="coord-input" id="f-startPoint" placeholder="-6.2088, 106.8456" oninput="onCoordInput('start', this.value)" />
+          </div>
+          <div>
+            <label class="field-label"><span class="dot" style="background:#dc2626"></span> End Point</label>
+            <input class="coord-input" id="f-endPoint" placeholder="-6.9175, 107.6191" oninput="onCoordInput('end', this.value)" />
+          </div>
+        </div>
+        <div class="map-clear-row" id="mapClearRow" style="display:none">
+          <button class="map-clear" id="clearStartBtn" style="display:none" onclick="clearStart()">Clear start</button>
+          <span id="clearSep" style="color:#e2e8f0;display:none">·</span>
+          <button class="map-clear" id="clearEndBtn" style="display:none" onclick="clearEnd()">Clear end</button>
+        </div>
+
+        <!-- Estimation -->
+        <div class="estimation-box" id="estimationBox">
+          <div class="estimation-title">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            System Estimation
+          </div>
+          <div class="estimation-grid">
+            <div class="estimation-card">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              <div class="estimation-value" id="est-dist">—</div>
+              <div class="estimation-label">Distance</div>
+            </div>
+            <div class="estimation-card">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="4" y1="9" x2="4" y2="22"/><line x1="20" y1="9" x2="20" y2="22"/><path d="M4 9h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2z"/></svg>
+              <div class="estimation-value" id="est-fuel">—</div>
+              <div class="estimation-label">Fuel Req.</div>
+            </div>
+            <div class="estimation-card">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div class="estimation-value" id="est-time">—</div>
+              <div class="estimation-label">Travel Time</div>
+            </div>
+          </div>
+          <p class="estimation-note">Based on avg 70 km/h, 12L/100km consumption</p>
+        </div>
+      </div>
+
+    </div><!-- end modal-body -->
+
+    <!-- Modal Footer -->
+    <div class="modal-footer">
+      <button class="btn-secondary" id="modalBackBtn" onclick="modalBack()">Cancel</button>
+      <button class="btn-primary" id="modalNextBtn" onclick="modalNext()">
+        Next
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Confirm Dialog ═══ -->
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div class="confirm-title">Are you sure?</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+  <script>
+    // ── Sidebar toggle ────────────────────────────────────────────────
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+
+    // ── Nav active state ──────────────────────────────────────────────
+    function setNav(btn, label) {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('breadcrumb-label').textContent =
+        label.charAt(0).toUpperCase() + label.slice(1).replace(/-/g, ' ');
+    }
+const ALL_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+const FLEET_MAP = {
+  'TRK-001': {driver:'Ahmad Fauzi',   type:'truck'},
+  'CAR-005': {driver:'Budi Santoso',  type:'car'},
+  'TRK-012': {driver:'Citra Lestari', type:'truck'},
+  'MTR-017': {driver:'Dedi Wahyu',    type:'motorcycle'},
+  'BUS-023': {driver:'Eko Prasetyo',  type:'bus'},
+  'TRK-031': {driver:'Farhan Malik',  type:'truck'},
+  'CAR-044': {driver:'Gita Rahayu',   type:'car'},
+  'MTR-051': {driver:'Hendra Gunawan',type:'motorcycle'},
+  'BUS-058': {driver:'Irwan Sanjaya', type:'bus'},
+};
+
+let rules = [
+  {id:'RL-001',fleetId:'TRK-001',driverId:'Ahmad Fauzi',  type:'truck',      opStart:'06:00',opEnd:'22:00',opDays:['Mon','Tue','Wed','Thu','Fri'],       status:'active',  startPoint:'-6.2088, 106.8456',endPoint:'-6.9175, 107.6191'},
+  {id:'RL-002',fleetId:'CAR-005',driverId:'Budi Santoso', type:'car',        opStart:'07:00',opEnd:'17:00',opDays:['Mon','Tue','Wed','Thu','Fri','Sat'],   status:'violated',startPoint:'-7.2504, 112.7688',endPoint:'-7.5529, 110.8316'},
+  {id:'RL-003',fleetId:'TRK-012',driverId:'Citra Lestari',type:'truck',      opStart:'00:00',opEnd:'23:59',opDays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],status:'violated',startPoint:'-6.1751, 106.8272',endPoint:'-3.3194, 114.5907'},
+  {id:'RL-004',fleetId:'MTR-017',driverId:'Dedi Wahyu',   type:'motorcycle', opStart:'08:00',opEnd:'20:00',opDays:['Mon','Tue','Wed','Thu','Fri'],         status:'active',  startPoint:'-6.9175, 107.6191',endPoint:'-6.2088, 106.8456'},
+  {id:'RL-005',fleetId:'BUS-023',driverId:'Eko Prasetyo', type:'bus',        opStart:'05:30',opEnd:'22:30',opDays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],status:'inactive',startPoint:'-7.7956, 110.3695',endPoint:'-7.2504, 112.7688'},
+  {id:'RL-006',fleetId:'TRK-031',driverId:'Farhan Malik', type:'truck',      opStart:'06:00',opEnd:'18:00',opDays:['Mon','Tue','Wed','Thu','Fri'],         status:'active',  startPoint:'-8.6705, 115.2126',endPoint:'-6.2088, 106.8456'},
+  {id:'RL-007',fleetId:'CAR-044',driverId:'Gita Rahayu',  type:'car',        opStart:'09:00',opEnd:'17:00',opDays:['Mon','Tue','Wed','Thu','Fri'],         status:'inactive',startPoint:'-6.2088, 106.8456',endPoint:'-6.9175, 107.6191'},
+];
+
+const ICONS = {
+  truck: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+  car:   `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+  motorcycle: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-5l-3 6h8l2 4"/><path d="M15 6l2 6"/></svg>`,
+  bus:   `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2L18 9H5L2.2 12.8C2.1 13.2 2 13.6 2 14c0 .4.1.8.2 1.2.3 1.1.8 2.8.8 2.8h3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>`,
+  user: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  clock: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  eye: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  edit: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  power: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>`,
+  trash: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+};
+
+function getFiltered() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const sf = document.getElementById('statusFilter').value;
+  return rules.filter(r => {
+    if (q && !r.fleetId.toLowerCase().includes(q) && !r.driverId.toLowerCase().includes(q)) return false;
+    if (sf !== 'all' && r.status !== sf) return false;
+    return true;
+  });
+}
+
+function renderTable() {
+  const filtered = getFiltered();
+  const tbody = document.getElementById('tableBody');
+
+  document.getElementById('toolbarCount').innerHTML =
+    `Showing <span>${filtered.length}</span> of <span>${rules.length}</span> rules`;
+  document.getElementById('footerCount').textContent =
+    `${filtered.length} rule${filtered.length !== 1 ? 's' : ''} shown`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="padding:0"><div class="empty-state">${ICONS.eye}<p>No rules found matching your filters</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(rule => {
+    const isViolated = rule.status === 'violated';
+    const iconCls = isViolated ? ' violated' : '';
+    const rowCls  = isViolated ? ' violated' : '';
+
+    const daysHtml = ALL_DAYS.map(d =>
+      `<span class="day-pill ${rule.opDays.includes(d) ? 'on' : 'off'}">${d}</span>`
+    ).join('');
+
+    const isInactive = rule.status === 'inactive';
+
+    return `
+    <tr class="${rowCls}" data-id="${rule.id}">
+      <td>
+        <div class="fleet-cell">
+          <div class="fleet-icon${iconCls}">${ICONS[rule.type] || ICONS.truck}</div>
+          <div>
+            <div class="fleet-id">${rule.fleetId}</div>
+            <div class="rule-id">${rule.id}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="driver-cell">${ICONS.user}<span>${rule.driverId}</span></div>
+      </td>
+      <td>
+        <div class="hours-cell">${ICONS.clock}<span>${rule.opStart}–${rule.opEnd}</span></div>
+      </td>
+      <td><div class="days-wrap">${daysHtml}</div></td>
+      <td>
+        <div class="row-actions">
+          <button class="action-btn edit" title="Edit" onclick="editRule('${rule.id}')">${ICONS.edit}</button>
+          <button class="action-btn deact" title="Deactivate" ${isInactive ? 'disabled' : ''} onclick="deactivateRule('${rule.id}')">${ICONS.power}</button>
+          <button class="action-btn del"   title="Delete"     onclick="deleteRule('${rule.id}')">${ICONS.trash}</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function onSearch(input) {
+  document.getElementById('searchClear').style.display = input.value ? 'block' : 'none';
+  renderTable();
+}
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  renderTable();
+}
+
+let currentStep = 0;
+let editingId = null;
+
+function openModal(rule) {
+  editingId = rule ? rule.id : null;
+  document.getElementById('modalTitle').textContent = rule ? 'Edit Operation' : 'Add Operation';
+
+  document.getElementById('f-fleetId').value  = rule ? rule.fleetId  : '';
+  document.getElementById('f-driverId').value = rule ? rule.driverId : '';
+  document.getElementById('f-opStart').value  = rule ? rule.opStart  : '06:00';
+  document.getElementById('f-opEnd').value    = rule ? rule.opEnd    : '22:00';
+
+  setDays(rule ? rule.opDays : ['Mon','Tue','Wed','Thu','Fri']);
+
+  document.getElementById('f-startPoint').value = rule ? rule.startPoint : '';
+  document.getElementById('f-endPoint').value   = rule ? rule.endPoint   : '';
+  mapState.startPoint = rule ? rule.startPoint : '';
+  mapState.endPoint   = rule ? rule.endPoint   : '';
+
+  ['fleetId','driverId','opDays'].forEach(f => {
+    const el = document.getElementById(`err-${f}`);
+    if (el) el.classList.remove('show');
+    const inp = document.getElementById(`f-${f}`);
+    if (inp) inp.classList.remove('error');
+  });
+
+  goToStep(0);
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  updateMapDisplay();
+  updateEstimation();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  mapState.dragging = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function goToStep(s) {
+  currentStep = s;
+  [0,1,2].forEach(i => {
+    document.getElementById(`step-${i}`).classList.toggle('active', i === s);
+    const circle = document.getElementById(`step-circle-${i}`);
+    const label  = document.getElementById(`step-label-${i}`);
+    circle.classList.remove('active','done');
+    label.classList.remove('active','done');
+    if (i < s)      { circle.classList.add('done'); circle.innerHTML = ICONS.check; label.classList.add('done'); }
+    else if (i === s){ circle.classList.add('active'); label.classList.add('active'); }
+    else            { setStepIcon(circle, i); }
+  });
+  [0,1].forEach(i => {
+    document.getElementById(`step-line-${i}`).classList.toggle('done', i < s);
+  });
+
+  document.getElementById('modalBackBtn').textContent = s === 0 ? 'Cancel' : 'Back';
+  const nextBtn = document.getElementById('modalNextBtn');
+  if (s < 2) {
+    nextBtn.innerHTML = 'Next <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>';
+  } else {
+    nextBtn.innerHTML = `${ICONS.check} Save Rule`;
+  }
+}
+
+const STEP_ICONS = [
+  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+];
+function setStepIcon(circle, idx) { circle.innerHTML = STEP_ICONS[idx]; }
+
+function validateStep(s) {
+  let ok = true;
+  if (s === 0) {
+    const fv = document.getElementById('f-fleetId').value;
+    const dv = document.getElementById('f-driverId').value.trim();
+    showErr('fleetId',  !fv, 'f-fleetId');
+    showErr('driverId', !dv, 'f-driverId');
+    if (!fv || !dv) ok = false;
+  }
+  if (s === 1) {
+    const days = getSelectedDays();
+    showErr('opDays', days.length === 0);
+    if (days.length === 0) ok = false;
+  }
+  return ok;
+}
+
+function showErr(name, show, inputId) {
+  const err = document.getElementById(`err-${name}`);
+  if (err) err.classList.toggle('show', show);
+  if (inputId) {
+    const inp = document.getElementById(inputId);
+    if (inp) inp.classList.toggle('error', show);
+  }
+}
+
+function modalNext() {
+  if (currentStep < 2) {
+    if (!validateStep(currentStep)) return;
+    goToStep(currentStep + 1);
+  } else {
+    saveRule();
+  }
+}
+
+function modalBack() {
+  if (currentStep === 0) { closeModal(); } else { goToStep(currentStep - 1); }
+}
+
+function saveRule() {
+  const fleetId   = document.getElementById('f-fleetId').value;
+  const driverId  = document.getElementById('f-driverId').value.trim();
+  const opStart   = document.getElementById('f-opStart').value;
+  const opEnd     = document.getElementById('f-opEnd').value;
+  const opDays    = getSelectedDays();
+  const startPoint= document.getElementById('f-startPoint').value.trim();
+  const endPoint  = document.getElementById('f-endPoint').value.trim();
+  const type      = FLEET_MAP[fleetId]?.type || 'truck';
+
+  if (editingId) {
+    const idx = rules.findIndex(r => r.id === editingId);
+    if (idx >= 0) rules[idx] = { ...rules[idx], fleetId, driverId, opStart, opEnd, opDays, startPoint, endPoint, type };
+  } else {
+    rules.unshift({ id: 'RL-' + Date.now(), fleetId, driverId, opStart, opEnd, opDays, startPoint, endPoint, type, status: 'active' });
+  }
+  closeModal();
+  renderTable();
+}
+
+function toggleDay(btn) { btn.classList.toggle('on'); }
+function getSelectedDays() {
+  return [...document.querySelectorAll('#daysGrid .day-btn.on')].map(b => b.dataset.day);
+}
+function setDays(days) {
+  document.querySelectorAll('#daysGrid .day-btn').forEach(btn => {
+    btn.classList.toggle('on', days.includes(btn.dataset.day));
+  });
+}
+
+function onFleetChange(val) {
+  const opt = FLEET_MAP[val];
+  document.getElementById('f-driverId').value = opt ? opt.driver : '';
+}
+
+let pendingAction = null;
+
+function editRule(id) {
+  const rule = rules.find(r => r.id === id);
+  if (rule) openModal(rule);
+}
+
+function deactivateRule(id) {
+  pendingAction = () => {
+    const idx = rules.findIndex(r => r.id === id);
+    if (idx >= 0) rules[idx].status = 'inactive';
+    renderTable();
+  };
+  document.getElementById('confirmMsg').textContent = 'This will set the rule status to Inactive. The vehicle will no longer be monitored against this rule.';
+  document.getElementById('confirmOverlay').classList.remove('hidden');
+}
+
+function deleteRule(id) {
+  pendingAction = () => {
+    rules = rules.filter(r => r.id !== id);
+    renderTable();
+  };
+  document.getElementById('confirmMsg').textContent = 'This action is permanent and cannot be undone.';
+  document.getElementById('confirmOverlay').classList.remove('hidden');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.add('hidden');
+  pendingAction = null;
+}
+
+function confirmAction() {
+  if (pendingAction) pendingAction();
+  closeConfirm();
+}
+
+const mapState = { startPoint: '', endPoint: '', dragging: null };
+
+function parseCoord(str) {
+  if (!str) return null;
+  const parts = str.split(',').map(s => parseFloat(s.trim()));
+  if (parts.length === 2 && !parts.some(isNaN)) return parts;
+  return null;
+}
+
+function toPercent(lat, lng) {
+  return {
+    x: ((lng - 95) / (141 - 95)) * 100,
+    y: ((11 - lat) / (11 - (-11))) * 100,
+  };
+}
+
+function fromPercent(px, py) {
+  const lng = (px / 100) * (141 - 95) + 95;
+  const lat = 11 - (py / 100) * (11 - (-11));
+  return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+}
+
+function updateMapDisplay() {
+  const startCoord = parseCoord(mapState.startPoint);
+  const endCoord   = parseCoord(mapState.endPoint);
+
+  const startPin = document.getElementById('startPin');
+  const endPin   = document.getElementById('endPin');
+  const hintCenter = document.getElementById('mapHintCenter');
+  const hintBottom = document.getElementById('mapHintBottom');
+  const routeLine  = document.getElementById('routeLine');
+  const routeEl    = document.getElementById('routeLineEl');
+  const clearRow   = document.getElementById('mapClearRow');
+  const clearStart = document.getElementById('clearStartBtn');
+  const clearEnd   = document.getElementById('clearEndBtn');
+  const clearSep   = document.getElementById('clearSep');
+
+  if (startCoord) {
+    const pos = toPercent(startCoord[0], startCoord[1]);
+    startPin.style.display = 'flex';
+    startPin.style.left = pos.x + '%';
+    startPin.style.top  = pos.y + '%';
+  } else {
+    startPin.style.display = 'none';
+  }
+  if (endCoord) {
+    const pos = toPercent(endCoord[0], endCoord[1]);
+    endPin.style.display = 'flex';
+    endPin.style.left = pos.x + '%';
+    endPin.style.top  = pos.y + '%';
+  } else {
+    endPin.style.display = 'none';
+  }
+
+  if (startCoord && endCoord) {
+    const s = toPercent(startCoord[0], startCoord[1]);
+    const e = toPercent(endCoord[0], endCoord[1]);
+    routeLine.style.display = 'block';
+    routeEl.setAttribute('x1', s.x + '%');
+    routeEl.setAttribute('y1', s.y + '%');
+    routeEl.setAttribute('x2', e.x + '%');
+    routeEl.setAttribute('y2', e.y + '%');
+  } else {
+    routeLine.style.display = 'none';
+  }
+
+  hintCenter.style.display = !startCoord ? 'flex' : 'none';
+  hintBottom.style.display = (startCoord && !endCoord) ? 'block' : 'none';
+
+  const showClear = !!(mapState.startPoint || mapState.endPoint);
+  clearRow.style.display  = showClear ? 'flex' : 'none';
+  clearStart.style.display = mapState.startPoint ? 'inline' : 'none';
+  clearEnd.style.display   = mapState.endPoint   ? 'inline' : 'none';
+  clearSep.style.display   = (mapState.startPoint && mapState.endPoint) ? 'inline' : 'none';
+}
+
+function updateEstimation() {
+  const box = document.getElementById('estimationBox');
+  if (!mapState.startPoint || !mapState.endPoint) { box.classList.remove('show'); return; }
+  const r = estimateRoute(mapState.startPoint, mapState.endPoint);
+  if (!r) { box.classList.remove('show'); return; }
+  document.getElementById('est-dist').textContent = r.dist + ' km';
+  document.getElementById('est-fuel').textContent = r.fuel + ' L';
+  document.getElementById('est-time').textContent = r.time;
+  box.classList.add('show');
+}
+
+function estimateRoute(start, end) {
+  try {
+    const [lat1, lng1] = start.split(',').map(Number);
+    const [lat2, lng2] = end.split(',').map(Number);
+    if ([lat1,lng1,lat2,lng2].some(isNaN)) return null;
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLng = ((lng2 - lng1) * Math.PI) / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+    const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const fuel = (dist * 0.12).toFixed(1);
+    const hours = Math.floor(dist / 70);
+    const mins  = Math.round(((dist / 70) - hours) * 60);
+    return { dist: dist.toFixed(1), fuel, time: `${hours}h ${mins}m` };
+  } catch { return null; }
+}
+
+function getMapPercent(e) {
+  const map = document.getElementById('miniMap');
+  const rect = map.getBoundingClientRect();
+  const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  const py = Math.max(0, Math.min(100, ((e.clientY - rect.top)  / rect.height) * 100));
+  return { px, py };
+}
+
+function onMapClick(e) {
+  if (mapState.dragging) return;
+  const { px, py } = getMapPercent(e);
+  const coord = fromPercent(px, py);
+  if (!mapState.startPoint) {
+    mapState.startPoint = coord;
+    document.getElementById('f-startPoint').value = coord;
+  } else if (!mapState.endPoint) {
+    mapState.endPoint = coord;
+    document.getElementById('f-endPoint').value = coord;
+  }
+  updateMapDisplay();
+  updateEstimation();
+}
+
+function onPinMouseDown(e, type) {
+  e.stopPropagation();
+  mapState.dragging = type;
+}
+
+function onMapMouseMove(e) {
+  if (!mapState.dragging) return;
+  const { px, py } = getMapPercent(e);
+  const coord = fromPercent(px, py);
+  if (mapState.dragging === 'start') {
+    mapState.startPoint = coord;
+    document.getElementById('f-startPoint').value = coord;
+  } else {
+    mapState.endPoint = coord;
+    document.getElementById('f-endPoint').value = coord;
+  }
+  updateMapDisplay();
+  updateEstimation();
+}
+
+function onMapMouseUp() { mapState.dragging = null; }
+
+function onCoordInput(type, val) {
+  if (type === 'start') {
+    mapState.startPoint = val;
+  } else {
+    mapState.endPoint = val;
+  }
+  updateMapDisplay();
+  updateEstimation();
+}
+
+function clearStart() {
+  mapState.startPoint = '';
+  document.getElementById('f-startPoint').value = '';
+  updateMapDisplay(); updateEstimation();
+}
+function clearEnd() {
+  mapState.endPoint = '';
+  document.getElementById('f-endPoint').value = '';
+  updateMapDisplay(); updateEstimation();
+}
+
+renderTable();
+  </script>
+</body>
+
+</html>
